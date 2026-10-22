@@ -1,0 +1,183 @@
+{
+  "name": "Rammer",
+  "collection": "03_RAMMER",
+  "source": "DeepSignal_ArtReview_v03.blend",
+  "resolution": 2048,
+  "materials": [
+    {
+      "name": "V03 | grouper mottled living skin",
+      "color": [
+        0.0949999988079071,
+        0.10499999672174454,
+        0.05900000035762787,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.6299999952316284,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V03 | vascular oral tissue",
+      "color": [
+        0.11999999731779099,
+        0.03500000014901161,
+        0.023000000044703484,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.699999988079071,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V03 | translucent irregular dentin",
+      "color": [
+        0.46000000834465027,
+        0.4000000059604645,
+        0.25,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.75,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V03 | wet dark eye",
+      "color": [
+        0.006000000052154064,
+        0.009999999776482582,
+        0.00800000037997961,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.7900000065565109,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V03 | amber iris",
+      "color": [
+        0.30000001192092896,
+        0.20000000298023224,
+        0.054999999701976776,
+        1.0
+      ],
+      "metallic": 0.05000000074505806,
+      "smoothness": 0.8199999928474426,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V03 | black pupil",
+      "color": [
+        0.001500000013038516,
+        0.0020000000949949026,
+        0.001500000013038516,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.9200000017881393,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V03 | gill recess",
+      "color": [
+        0.017999999225139618,
+        0.019999999552965164,
+        0.010999999940395355,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.5800000131130219,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V03 | rammer fin tissue",
+      "color": [
+        0.15000000596046448,
+        0.13500000536441803,
+        0.07500000298023224,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.6399999856948853,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    }
+  ],
+  "meshes": 1,
+  "triangles": 68222,
+  "sourceBounds": [
+    [
+      -1.32187819480896,
+      -3.434431552886963,
+      -0.7207009196281433
+    ],
+    [
+      1.3201165199279785,
+      1.687348484992981,
+      1.0387235879898071
+    ]
+  ],
+  "bones": 8,
+  "clips": [
+    "Swim",
+    "Telegraph",
+    "Attack",
+    "Hit",
+    "Defeat"
+  ],
+  "note": "Baked Base Color + tangent normal. No offline water, review lighting or game logic exported."
+}

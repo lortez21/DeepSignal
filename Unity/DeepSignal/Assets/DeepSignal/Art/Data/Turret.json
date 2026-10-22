@@ -1,0 +1,139 @@
+{
+  "name": "Turret",
+  "collection": "02_TURRET_SINGLE",
+  "source": "DeepSignal_ArtReview_v03.blend",
+  "resolution": 1024,
+  "materials": [
+    {
+      "name": "V02 | naval graphite",
+      "color": [
+        0.03999999910593033,
+        0.06300000101327896,
+        0.0729999989271164,
+        1.0
+      ],
+      "metallic": 0.6499999761581421,
+      "smoothness": 0.5999999940395355,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V02 | exposed titanium",
+      "color": [
+        0.27000001072883606,
+        0.3199999928474426,
+        0.3199999928474426,
+        1.0
+      ],
+      "metallic": 0.8199999928474426,
+      "smoothness": 0.6899999976158142,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V02 | recess",
+      "color": [
+        0.00800000037997961,
+        0.013000000268220901,
+        0.01600000075995922,
+        1.0
+      ],
+      "metallic": 0.18000000715255737,
+      "smoothness": 0.4399999976158142,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V02 | armor plates",
+      "color": [
+        0.14000000059604645,
+        0.1899999976158142,
+        0.20000000298023224,
+        1.0
+      ],
+      "metallic": 0.6800000071525574,
+      "smoothness": 0.6100000143051147,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V02 | ochre identification",
+      "color": [
+        0.5799999833106995,
+        0.2199999988079071,
+        0.04399999976158142,
+        1.0
+      ],
+      "metallic": 0.44999998807907104,
+      "smoothness": 0.5600000023841858,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "V02 | instrument cyan",
+      "color": [
+        0.04500000178813934,
+        0.46000000834465027,
+        0.550000011920929,
+        1.0
+      ],
+      "metallic": 0.10000000149011612,
+      "smoothness": 0.699999988079071,
+      "emission": [
+        0.04500000178813934,
+        0.46000000834465027,
+        0.550000011920929,
+        1.0
+      ],
+      "emissionStrength": 2.0,
+      "glass": false
+    }
+  ],
+  "meshes": 4,
+  "triangles": 9608,
+  "sourceBounds": [
+    [
+      -0.47200000286102295,
+      -0.5350000262260437,
+      -0.18000000715255737
+    ],
+    [
+      0.47200000286102295,
+      2.2239999771118164,
+      0.7949999570846558
+    ]
+  ],
+  "bones": 0,
+  "clips": [],
+  "note": "Baked Base Color + tangent normal. No offline water, review lighting or game logic exported."
+}

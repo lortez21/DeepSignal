@@ -1,0 +1,63 @@
+{
+  "name": "SeabedDecor",
+  "collection": "14_SEABED_DECOR",
+  "source": "DeepSignal_ArtReview_v03.blend",
+  "resolution": 512,
+  "materials": [
+    {
+      "name": "Deep kelp",
+      "color": [
+        0.02500000037252903,
+        0.11999999731779099,
+        0.10000000149011612,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.3199999928474426,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "Hunter | bioluminescence",
+      "color": [
+        0.014999999664723873,
+        0.47999998927116394,
+        0.5600000023841858,
+        1.0
+      ],
+      "metallic": 0.0,
+      "smoothness": 0.7199999988079071,
+      "emission": [
+        0.014999999664723873,
+        0.47999998927116394,
+        0.5600000023841858,
+        1.0
+      ],
+      "emissionStrength": 2.5,
+      "glass": false
+    }
+  ],
+  "meshes": 1,
+  "triangles": 14382,
+  "sourceBounds": [
+    [
+      -0.7351037859916687,
+      -0.4708690345287323,
+      -0.009941217489540577
+    ],
+    [
+      0.721757173538208,
+      0.37729883193969727,
+      1.3082141876220703
+    ]
+  ],
+  "bones": 0,
+  "clips": [],
+  "note": "Baked Base Color + tangent normal. No offline water, review lighting or game logic exported."
+}

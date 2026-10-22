@@ -1,0 +1,297 @@
+fileFormatVersion: 2
+guid: 8b01545569c6b434cb2d64a9075a890d
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Canopy _ optical glass
+    second: {fileID: 2100000, guid: 63673f43ac4c03244b0aa53fb495ac66, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Canopy | optical glass
+    second: {fileID: 2100000, guid: 63673f43ac4c03244b0aa53fb495ac66, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hull _ midnight petrol
+    second: {fileID: 2100000, guid: ef02ab7652690d04b99d995bb1d25da1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hull | midnight petrol
+    second: {fileID: 2100000, guid: ef02ab7652690d04b99d995bb1d25da1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lettering
+    second: {fileID: 2100000, guid: 0855905fc3bffe64c8c3cd8442c15db8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Light _ ice
+    second: {fileID: 2100000, guid: f6e0347f3d195ff49a486a9d5bd1ce80, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Light _ warm white
+    second: {fileID: 2100000, guid: 88d1c77f9a8e3a7418287931922c977f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Light _ warning
+    second: {fileID: 2100000, guid: 3b2cb886249471e49a1b03576c6f5108, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Light | ice
+    second: {fileID: 2100000, guid: f6e0347f3d195ff49a486a9d5bd1ce80, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Light | warm white
+    second: {fileID: 2100000, guid: 88d1c77f9a8e3a7418287931922c977f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Light | warning
+    second: {fileID: 2100000, guid: 3b2cb886249471e49a1b03576c6f5108, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Machined titanium
+    second: {fileID: 2100000, guid: 3b5fd3928a61d144da551ec35465a9c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Recess _ carbon
+    second: {fileID: 2100000, guid: 811e991da0ccb184a93e24cd67c7bb56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Recess | carbon
+    second: {fileID: 2100000, guid: 811e991da0ccb184a93e24cd67c7bb56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Safety _ ochre
+    second: {fileID: 2100000, guid: 71683861aedc4ef49aa8fedeba51ade1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Safety | ochre
+    second: {fileID: 2100000, guid: 71683861aedc4ef49aa8fedeba51ade1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Seat _ neoprene
+    second: {fileID: 2100000, guid: 931629d2ff9e4264da4a7088907353f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Seat | neoprene
+    second: {fileID: 2100000, guid: 931629d2ff9e4264da4a7088907353f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ armor plates
+    second: {fileID: 2100000, guid: 9cc484d447a7dec439a3cdb2280da026, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ exposed titanium
+    second: {fileID: 2100000, guid: d4d226e9ef71cda43846c20f17b2e33c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ instrument cyan
+    second: {fileID: 2100000, guid: 68ac890b15da60546abf409c812a6318, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ naval graphite
+    second: {fileID: 2100000, guid: 726f99f25d1fc6744ad673e512f5c291, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ ochre identification
+    second: {fileID: 2100000, guid: b90a1a379745f6e4dbccb6c1ccddc72f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ port navigation
+    second: {fileID: 2100000, guid: b2865a0b141dfe748a56ed2198680376, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ recess
+    second: {fileID: 2100000, guid: 845ec76777a1ef74cbf3e337c5e29089, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ searchlights
+    second: {fileID: 2100000, guid: 4668d9ed77932c745b9f279b756a15af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ starboard navigation
+    second: {fileID: 2100000, guid: 77642db2e9157a1428b30c7d89edd28d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 _ stencil
+    second: {fileID: 2100000, guid: 02a8fa50b050d6140b720fe9ad4f3ca4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | armor plates
+    second: {fileID: 2100000, guid: 9cc484d447a7dec439a3cdb2280da026, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | exposed titanium
+    second: {fileID: 2100000, guid: d4d226e9ef71cda43846c20f17b2e33c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | instrument cyan
+    second: {fileID: 2100000, guid: 68ac890b15da60546abf409c812a6318, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | naval graphite
+    second: {fileID: 2100000, guid: 726f99f25d1fc6744ad673e512f5c291, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | ochre identification
+    second: {fileID: 2100000, guid: b90a1a379745f6e4dbccb6c1ccddc72f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | port navigation
+    second: {fileID: 2100000, guid: b2865a0b141dfe748a56ed2198680376, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | recess
+    second: {fileID: 2100000, guid: 845ec76777a1ef74cbf3e337c5e29089, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | searchlights
+    second: {fileID: 2100000, guid: 4668d9ed77932c745b9f279b756a15af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | starboard navigation
+    second: {fileID: 2100000, guid: 77642db2e9157a1428b30c7d89edd28d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V02 | stencil
+    second: {fileID: 2100000, guid: 02a8fa50b050d6140b720fe9ad4f3ca4, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 1
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

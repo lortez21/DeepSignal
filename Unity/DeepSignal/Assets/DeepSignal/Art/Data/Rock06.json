@@ -1,0 +1,44 @@
+{
+  "name": "Rock06",
+  "collection": "05_ROCK_06",
+  "source": "DeepSignal_ArtReview_v03.blend",
+  "resolution": 512,
+  "materials": [
+    {
+      "name": "Basalt | seabed",
+      "color": [
+        0.07500000298023224,
+        0.10499999672174454,
+        0.11999999731779099,
+        1.0
+      ],
+      "metallic": 0.05000000074505806,
+      "smoothness": 0.11000001430511475,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    }
+  ],
+  "meshes": 1,
+  "triangles": 1050,
+  "sourceBounds": [
+    [
+      -2.1304588317871094,
+      -1.8814325332641602,
+      -0.23876862227916718
+    ],
+    [
+      2.2933249473571777,
+      1.952898621559143,
+      0.42005711793899536
+    ]
+  ],
+  "bones": 0,
+  "clips": [],
+  "note": "Baked Base Color + tangent normal. No offline water, review lighting or game logic exported."
+}

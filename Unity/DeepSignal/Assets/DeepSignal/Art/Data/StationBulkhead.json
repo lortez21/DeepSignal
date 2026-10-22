@@ -1,0 +1,120 @@
+{
+  "name": "StationBulkhead",
+  "collection": "09_STATION_BULKHEAD",
+  "source": "DeepSignal_ArtReview_v03.blend",
+  "resolution": 1024,
+  "materials": [
+    {
+      "name": "Hull | midnight petrol",
+      "color": [
+        0.041999999433755875,
+        0.10999999940395355,
+        0.13500000536441803,
+        1.0
+      ],
+      "metallic": 0.699999988079071,
+      "smoothness": 0.6800000071525574,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "Machined titanium",
+      "color": [
+        0.1899999976158142,
+        0.23999999463558197,
+        0.25999999046325684,
+        1.0
+      ],
+      "metallic": 0.8500000238418579,
+      "smoothness": 0.7400000095367432,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "Armor | ceramic grey",
+      "color": [
+        0.41999998688697815,
+        0.47999998927116394,
+        0.46000000834465027,
+        1.0
+      ],
+      "metallic": 0.5,
+      "smoothness": 0.6200000047683716,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "Lettering",
+      "color": [
+        0.5699999928474426,
+        0.6899999976158142,
+        0.6499999761581421,
+        1.0
+      ],
+      "metallic": 0.20000000298023224,
+      "smoothness": 0.5,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    },
+    {
+      "name": "Recess | carbon",
+      "color": [
+        0.008999999612569809,
+        0.01600000075995922,
+        0.019999999552965164,
+        1.0
+      ],
+      "metallic": 0.15000000596046448,
+      "smoothness": 0.5099999904632568,
+      "emission": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissionStrength": 0.0,
+      "glass": false
+    }
+  ],
+  "meshes": 1,
+  "triangles": 4296,
+  "sourceBounds": [
+    [
+      -1.350000023841858,
+      -0.25999999046325684,
+      0.0
+    ],
+    [
+      1.350000023841858,
+      0.0949999988079071,
+      2.799999952316284
+    ]
+  ],
+  "bones": 0,
+  "clips": [],
+  "note": "Baked Base Color + tangent normal. No offline water, review lighting or game logic exported."
+}

@@ -46,3 +46,6 @@ Desktop.ini
 /Captures/ArtReview_v02/
 /Captures/ArtReview_v03/AnimationFrames/
 /SourceArt/Blender/DeepSignal_OrganicBase_v03.blend
+
+# Temporary material and lighting diagnostics; final stage review images are versioned.
+/Captures/Unity_Stage04/Diagnostics/
