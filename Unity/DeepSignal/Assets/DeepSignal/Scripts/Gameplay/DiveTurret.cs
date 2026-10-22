@@ -20,6 +20,12 @@ namespace DeepSignal.Gameplay
             session=owner;yawRest=yawPivot.localRotation;pitchRest=pitchPivot.localRotation;recoilRest=recoil.localPosition;
             armed=false;StopEffects();
         }
+        public void ResetForAttempt()
+        {
+            Shots=Hits=0;yaw=pitch=cooldown=effectTime=recoilValue=0;
+            yawPivot.localRotation=yawRest;pitchPivot.localRotation=pitchRest;recoil.localPosition=recoilRest;
+            StopEffects();
+        }
         public void Tick(float dt, Vector3 point, bool held, bool allowInput)
         {
             cooldown=Mathf.Max(0,cooldown-dt);effectTime-=dt;recoilValue=Mathf.MoveTowards(recoilValue,0,dt*9);

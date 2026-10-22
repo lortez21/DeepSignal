@@ -1,0 +1,5 @@
+{
+    "success": true,
+    "utc": "2026-10-22T22:11:57.9913565Z",
+    "detail": "World-space ray press/release selection; held-on-open and tracking-loss guards; 3s countdown; pause freezes route, threats, animation and fire; focus/app-pause require explicit continuation.\nFull 480s actual-cast bot run: 32 kills, hull 100, enemy score 3800 + return/hull bonus 1000 = 4800, credited once.\nNo-fire defeat at 161,82s: 7 impacts; displayed actual time, route, kills, hull. No victory bonus.\nRepeated win/defeat/menu/retry cycles reset enemies, targets, score, time, hull, wave index, gun counters and effects.\nActual Update/input path: mouse activates world-space Start; Escape pauses; X resumes through countdown. XR binding verified, headset untested."
+}

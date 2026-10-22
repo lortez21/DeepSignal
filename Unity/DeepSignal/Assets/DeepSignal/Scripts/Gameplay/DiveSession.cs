@@ -7,7 +7,13 @@ using UnityEngine.XR;
 
 namespace DeepSignal.Gameplay
 {
-    // Stages 5-6 preview starts on Play. Result panels, retry and pause UI await stage 7 approval.
+    public enum DiveState { Preparing, Countdown, Playing, Paused, Victory, Defeat }
+    public readonly struct DiveResult
+    {
+        public readonly bool won; public readonly float time,progress; public readonly int score,kills,hull,bonus;
+        public DiveResult(bool won,float time,float progress,int score,int kills,int hull,int bonus)
+        {this.won=won;this.time=time;this.progress=progress;this.score=score;this.kills=kills;this.hull=hull;this.bonus=bonus;}
+    }
     public sealed class DiveSession : MonoBehaviour
     {
         public Transform ship,view,leftPose,rightPose;
@@ -21,6 +27,13 @@ namespace DeepSignal.Gameplay
         public Image hullBar;
         public RouteSection[] sections;
         public ParticleSystem silt;
+        public DiveInterface ui;
+        public DiveState State { get; private set; }=DiveState.Playing;
+        public DiveResult Result { get; private set; }
+        public float Countdown { get; private set; }
+        public bool HasFocus => focused;
+        private TrainingBeacon[] training;
+        private InputAction pauseAction;
         public bool ManualSimulation { get; set; }
         public float Elapsed { get; private set; }
         public int Hull { get; private set; }=100;
@@ -30,7 +43,7 @@ namespace DeepSignal.Gameplay
         public int PeakAttackers { get; private set; }
         public int HullImpacts { get; private set; }
         public bool Initialized { get; private set; }
-        public bool IsRunning => Initialized && Hull>0 && Elapsed<DiveRoute.Duration && focused;
+        public bool IsRunning => Initialized && State==DiveState.Playing && Hull>0 && Elapsed<DiveRoute.Duration && focused;
         public bool Arrived => Elapsed>=DiveRoute.Duration && Hull>0;
         public float Progress => route.Distance(Elapsed)/route.Length;
         public IReadOnlyList<DiveEnemy> Enemies => enemies;
@@ -59,12 +72,17 @@ namespace DeepSignal.Gameplay
             mechanisms=ship.GetComponentsInChildren<Animation>();
             foreach(var a in mechanisms)if(a.transform.IsChildOf(leftGun.transform)||a.transform.IsChildOf(rightGun.transform))a.enabled=false;
                 else if(a.clip){a.clip.wrapMode=WrapMode.Loop;a.Play();}
-            Initialized=true;SetAnimations(true);SetShip();RefreshHUD();
+            training=FindObjectsByType<TrainingBeacon>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+            pauseAction=controls.FindAction("Bench/Pause",true);
+            Initialized=true;SetShip();
+            if(ui){animationRunning=true;ui.Initialize(this);SetState(DiveState.Preparing);}else SetAnimations(true);
+            RefreshHUD();
         }
         private void Update()
         {
             if(ManualSimulation || !Initialized)return;
-            DesktopLook();
+            if(ui && focused && (pauseAction.WasPressedThisFrame() || (Keyboard.current!=null && Keyboard.current.xKey.wasPressedThisFrame)))TogglePause();
+            if(!ui || State==DiveState.Playing)DesktopLook();
             Advance(Mathf.Min(Time.unscaledDeltaTime,.1f));
             if(IsRunning)
             {
@@ -87,10 +105,17 @@ namespace DeepSignal.Gameplay
         public void Advance(float dt)
         {
             if(!Initialized || dt<=0)return;
+            if(ui && State==DiveState.Countdown && focused)
+            {
+                Countdown=Mathf.Max(0,Countdown-dt);
+                if(Countdown<=.0001f)SetState(DiveState.Playing);
+                RefreshHUD();return;
+            }
             if(!IsRunning){SetAnimations(false);leftGun.StopEffects();rightGun.StopEffects();RefreshHUD();return;}
             SetAnimations(true);Elapsed=Mathf.Min(DiveRoute.Duration,Elapsed+dt);SetShip();
             for(int i=enemies.Count-1;i>=0;i--)
             {
+                if(!IsRunning)break;
                 var enemy=enemies[i];enemy.Tick(dt);
                 if(enemy.Phase==EnemyPhase.Finished){enemies.RemoveAt(i);Destroy(enemy.gameObject);}
             }
@@ -102,6 +127,7 @@ namespace DeepSignal.Gameplay
             }
             PeakAttackers=Mathf.Max(PeakAttackers,attackers);
             hitTimer=Mathf.Max(0,hitTimer-dt);damageTimer=Mathf.Max(0,damageTimer-dt);
+            if(ui && State==DiveState.Playing && (Hull<=0 || Arrived))Finish();
             if(!IsRunning){SetAnimations(false);leftGun.StopEffects();rightGun.StopEffects();}
             RefreshHUD();
         }
@@ -118,8 +144,9 @@ namespace DeepSignal.Gameplay
         {
             if(!IsRunning || damage<=0)return;
             Hull=Mathf.Max(0,Hull-damage);HullImpacts++;damageTimer=.45f;
+            if(ui && Hull==0)Finish();
         }
-        public void RegisterKill(EnemyKind kind){Kills++;Score+=kind==EnemyKind.Rammer?100:150;}
+        public void RegisterKill(EnemyKind kind){if(!IsRunning)return;Kills++;Score+=kind==EnemyKind.Rammer?100:150;}
         public void ConfirmHit(){hitTimer=.16f;}
         private void SetAnimations(bool active)
         {
@@ -140,6 +167,7 @@ namespace DeepSignal.Gameplay
         }
         private void RefreshHUD()
         {
+            if(ui){ui.Refresh();return;}
             if(!readout)return;
             readout.text=$"КОРПУС  {Hull:000}     ОЧКИ  {Score:0000}     {Mathf.FloorToInt(Elapsed/60):0}:{Mathf.FloorToInt(Elapsed%60):00} / 8:00\n{DiveRoute.Chapter(Elapsed)}  ·  МАРШРУТ {Progress*100:0}%";
             hullBar.rectTransform.anchorMax=new Vector2(.03f+.94f*Hull/100f,.34f);
@@ -149,7 +177,54 @@ namespace DeepSignal.Gameplay
                 (XRSettings.isDeviceActive?"КУРКИ — ОГОНЬ · НАВЕДИ ПУШКИ НА МИШЕНИ":"МЫШЬ — ПРИЦЕЛ · ЛКМ / ПКМ — ПУШКИ · СКМ — ОБЗОР · R — ВПЕРЁД"):
                 damageTimer>0?"УДАР ПО КОРПУСУ":hitTimer>0?"ПОПАДАНИЕ":"";
         }
-        private void OnApplicationFocus(bool value){focused=value;if(!value){SetAnimations(false);leftGun?.StopEffects();rightGun?.StopEffects();}}
+        private void OnApplicationFocus(bool value)
+        {
+            focused=value;
+            if(!value){if(ui && Initialized && (State==DiveState.Playing || State==DiveState.Countdown))SetState(DiveState.Paused);
+                SetAnimations(false);leftGun?.StopEffects();rightGun?.StopEffects();ui?.CancelPointer();}
+        }
+        public void BeginAttempt()
+        {
+            if(!ui || !Initialized || !focused || (State!=DiveState.Preparing && State!=DiveState.Victory && State!=DiveState.Defeat))return;
+            ResetAttempt();Countdown=3;SetState(DiveState.Countdown);
+        }
+        public void ReturnToPreparation()
+        {if(!ui || !Initialized)return;ResetAttempt();SetState(DiveState.Preparing);}
+        public void TogglePause()
+        {
+            if(!ui || !focused)return;
+            if(State==DiveState.Playing || State==DiveState.Countdown)SetState(DiveState.Paused);
+            else if(State==DiveState.Paused)Resume();
+        }
+        public void Resume()
+        {if(State!=DiveState.Paused || !focused)return;Countdown=3;SetState(DiveState.Countdown);}
+        private void Finish()
+        {
+            if(State!=DiveState.Playing)return;
+            bool won=Arrived;int bonus=won?500+Hull*5:0;Score+=bonus;
+            Result=new DiveResult(won,Elapsed,Progress,Score,Kills,Hull,bonus);
+            SetState(won?DiveState.Victory:DiveState.Defeat);
+        }
+        private void SetState(DiveState state)
+        {
+            State=state;SetAnimations(IsRunning);
+            leftGun.StopEffects();rightGun.StopEffects();
+            if(ui)ui.StateChanged();
+        }
+        private void ResetAttempt()
+        {
+            SetAnimations(false);
+            foreach(Transform child in runtimeCreatures){child.gameObject.SetActive(false);Destroy(child.gameObject);}
+            enemies.Clear();Elapsed=0;Hull=100;Score=Kills=Spawned=PeakAttackers=HullImpacts=nextWave=0;
+            hitTimer=damageTimer=Countdown=0;Result=default;
+            foreach(var target in training)if(target)target.ResetTarget();
+            leftGun.ResetForAttempt();rightGun.ResetForAttempt();
+            if(!XRSettings.isDeviceActive){lookYaw=lookPitch=0;view.localRotation=Quaternion.identity;}
+            if(silt){silt.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);silt.Simulate(0,true,true);}
+            if(mechanisms!=null)foreach(var a in mechanisms)if(a && a.enabled && a.clip)
+            {a.Rewind();a.Play();foreach(AnimationState clip in a)clip.speed=0;}
+            SetShip();Physics.SyncTransforms();
+        }
         private void OnApplicationPause(bool value){OnApplicationFocus(!value);}
         [Serializable] public struct RouteSection { public GameObject root;public float from,to; }
         public readonly struct Wave { public readonly float time;public readonly bool hunter;public Wave(float t,bool h){time=t;hunter=h;} }

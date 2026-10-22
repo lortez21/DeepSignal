@@ -4,6 +4,12 @@ namespace DeepSignal.Gameplay
     public sealed class TrainingBeacon : CombatTarget
     {
         private bool hit;
+        public void ResetTarget()
+        {
+            hit=false;
+            foreach(var c in GetComponentsInChildren<Collider>(true))c.enabled=true;
+            foreach(var r in GetComponentsInChildren<Renderer>(true))r.enabled=true;
+        }
         public override bool CanBeHit => !hit;
         public override void TakeHit(int damage)
         {
