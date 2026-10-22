@@ -41,3 +41,8 @@ Desktop.ini
 *.pfx
 *.p12
 *.keystore
+
+# Rebuildable art-review intermediate files; final blends and previews are versioned.
+/Captures/ArtReview_v02/
+/Captures/ArtReview_v03/AnimationFrames/
+/SourceArt/Blender/DeepSignal_OrganicBase_v03.blend

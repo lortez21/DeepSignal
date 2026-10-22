@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "scope": "Saved Blender source and authored motion only; not Unity, headset, or platform",
+  "checks": {
+    "finite_source_vertices": true,
+    "review_cameras_present": true,
+    "weapon_aim_changes": true,
+    "weapon_recoil_returns": true,
+    "muzzle_effect_triggers": true,
+    "ocean_geometry_animates": true,
+    "central_cockpit_rays_clear": true
+  },
+  "creatures": {
+    "Rammer": {
+      "bone_count": 8,
+      "states": {
+        "Swim": {
+          "action_present": true,
+          "max_body_displacement_m": 0.83759,
+          "finite": true,
+          "largest_body_extent_m": 4.3941,
+          "preview_frame": 24
+        },
+        "Telegraph": {
+          "action_present": true,
+          "max_body_displacement_m": 0.37453,
+          "finite": true,
+          "largest_body_extent_m": 4.483,
+          "preview_frame": 76
+        },
+        "Attack": {
+          "action_present": true,
+          "max_body_displacement_m": 0.41924,
+          "finite": true,
+          "largest_body_extent_m": 4.4576,
+          "preview_frame": 110
+        },
+        "Hit": {
+          "action_present": true,
+          "max_body_displacement_m": 0.69002,
+          "finite": true,
+          "largest_body_extent_m": 4.4288,
+          "preview_frame": 134
+        },
+        "Defeat": {
+          "action_present": true,
+          "max_body_displacement_m": 1.10365,
+          "finite": true,
+          "largest_body_extent_m": 4.4605,
+          "preview_frame": 185
+        }
+      }
+    },
+    "Hunter": {
+      "bone_count": 10,
+      "states": {
+        "Swim": {
+          "action_present": true,
+          "max_body_displacement_m": 2.73944,
+          "finite": true,
+          "largest_body_extent_m": 5.6454,
+          "preview_frame": 24
+        },
+        "Telegraph": {
+          "action_present": true,
+          "max_body_displacement_m": 1.74316,
+          "finite": true,
+          "largest_body_extent_m": 6.0208,
+          "preview_frame": 76
+        },
+        "Attack": {
+          "action_present": true,
+          "max_body_displacement_m": 1.84488,
+          "finite": true,
+          "largest_body_extent_m": 5.9798,
+          "preview_frame": 110
+        },
+        "Hit": {
+          "action_present": true,
+          "max_body_displacement_m": 1.7311,
+          "finite": true,
+          "largest_body_extent_m": 6.025,
+          "preview_frame": 134
+        },
+        "Defeat": {
+          "action_present": true,
+          "max_body_displacement_m": 0.96691,
+          "finite": true,
+          "largest_body_extent_m": 6.0948,
+          "preview_frame": 185
+        }
+      }
+    }
+  },
+  "ocean_sample_max_delta_m": 1.86912,
+  "cockpit_ray_obstructions": []
+}
