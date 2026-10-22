@@ -1,0 +1,6 @@
+{
+    "success": true,
+    "detail": "World-space ray: release gating, click, settings/back, tracking loss; volume persistence and 0–100 bounds; one camera/listener; no platform component; ocean shader valid.\nStart -> fade -> cockpit -> countdown -> Playing; pause/resume, defeat overlay, retry reset; menu navigation does not arm motion.\nPause/results Menu button returns to the ocean MainMenu scene; UI and input reset.",
+    "utc": "2026-10-22T23:13:26.7095779Z",
+    "errors": []
+}

@@ -1,0 +1,583 @@
+{
+  "status": "Для прослушивания. Не утверждено и не подключено в Unity.",
+  "sample_rate": 44100,
+  "records": [
+    {
+      "id": "01_menu_music",
+      "title": "Музыка главного меню — тревожное ожидание",
+      "category": "Музыка",
+      "seconds": 40.0,
+      "loop": true,
+      "source": "procedural",
+      "peak_db": -7.54,
+      "wav": "01_menu_music.wav",
+      "sha256": "8259610efe2ea9a7abfb1418c3c2d10348fbb91e7bd6a66365d64ac7d2b4a0e9"
+    },
+    {
+      "id": "02_combat_music",
+      "title": "Музыка боя — нарастающая угроза",
+      "category": "Музыка",
+      "seconds": 40.0,
+      "loop": true,
+      "source": "procedural",
+      "peak_db": -6.38,
+      "wav": "02_combat_music.wav",
+      "sha256": "0a4df71682d9a30c4dd763f1ff7bd9460783775856afdd58115524641c3c3e18"
+    },
+    {
+      "id": "03_ocean",
+      "title": "Волны у причала",
+      "category": "Окружение",
+      "seconds": 24.0,
+      "loop": true,
+      "source": "procedural",
+      "peak_db": -8.4,
+      "wav": "03_ocean.wav",
+      "sha256": "fc26b58a25e2ebfe1591133636ed805ec828c134f3672a3238b7907237ceca80"
+    },
+    {
+      "id": "04_depth",
+      "title": "Глубина — гул воды и дальние сигналы",
+      "category": "Окружение",
+      "seconds": 24.0,
+      "loop": true,
+      "source": "procedural",
+      "peak_db": -8.4,
+      "wav": "04_depth.wav",
+      "sha256": "296ff1320a96e749c9516ef2a9f95bfd90cba5e4841a0dae78b1988a9a671fce"
+    },
+    {
+      "id": "05_engine",
+      "title": "Двигатель и вентиляция кабины",
+      "category": "Окружение",
+      "seconds": 24.0,
+      "loop": true,
+      "source": "procedural",
+      "peak_db": -8.4,
+      "wav": "05_engine.wav",
+      "sha256": "2b4e4fdf4ebef7006bdbef6ba9af20ca6f6d07312766d56153f8b746deaf4161"
+    },
+    {
+      "id": "06_current",
+      "title": "Поток воды и течение",
+      "category": "Окружение",
+      "seconds": 24.0,
+      "loop": true,
+      "source": "procedural",
+      "peak_db": -8.4,
+      "wav": "06_current.wav",
+      "sha256": "bb2eab4375bbd336e0d911d1873be3b1dbce2e3cd3bd8d779c5ff898397fef61"
+    },
+    {
+      "id": "07_manoeuvre",
+      "title": "Манёвр аппарата — двигатель и поток",
+      "category": "Аппарат",
+      "seconds": 3.0,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -4.15,
+      "wav": "07_manoeuvre.wav",
+      "sha256": "eb2b8d960d0aef9e1d7589b9448ed31407fa354d39194c57cf87647081b65382"
+    },
+    {
+      "id": "08_creak_1",
+      "title": "Скрип корпуса — вариант 1",
+      "category": "Аппарат",
+      "seconds": 1.7,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -4.15,
+      "wav": "08_creak_1.wav",
+      "sha256": "9b094f2cbd61dc5ef7ef292f185e62e1a24d6f40b337184ba1b2608b1951f509"
+    },
+    {
+      "id": "08_creak_2",
+      "title": "Скрип корпуса — вариант 2",
+      "category": "Аппарат",
+      "seconds": 1.95,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -4.15,
+      "wav": "08_creak_2.wav",
+      "sha256": "80d8f2f0fae157110763fc952cb2b3a0c2ac015cb7fdba41ef38e465df9a4866"
+    },
+    {
+      "id": "09_shot_1",
+      "title": "Импульсная пушка — выстрел 1",
+      "category": "Оружие",
+      "seconds": 0.65,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -3.45,
+      "wav": "09_shot_1.wav",
+      "sha256": "be86dded8ab79928271f01295f8b8adf7cb92921e5950679641efca95383c58c"
+    },
+    {
+      "id": "09_shot_2",
+      "title": "Импульсная пушка — выстрел 2",
+      "category": "Оружие",
+      "seconds": 0.65,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -3.58,
+      "wav": "09_shot_2.wav",
+      "sha256": "1688f26ea56ae46df895e8e6b7ce2397d39798ff5b0c8fbc479bb57ec65503c9"
+    },
+    {
+      "id": "09_shot_3",
+      "title": "Импульсная пушка — выстрел 3",
+      "category": "Оружие",
+      "seconds": 0.65,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -4.21,
+      "wav": "09_shot_3.wav",
+      "sha256": "863ffdc0cf5702de7e9afe69c703ff8a671436bb634e43ec87382050d784460f"
+    },
+    {
+      "id": "10_turret_servo",
+      "title": "Поворот пушки — тихий сервопривод",
+      "category": "Оружие",
+      "seconds": 0.8,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -8.87,
+      "wav": "10_turret_servo.wav",
+      "sha256": "d06f2dbbc0bb2dbc2d76eb2486e70f7e906dac16e64d99ebd913c028be1b9bb6"
+    },
+    {
+      "id": "rammer_presence",
+      "title": "Таранщик — приближение",
+      "category": "Существа",
+      "seconds": 2.4,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -5.04,
+      "wav": "rammer_presence.wav",
+      "sha256": "41a2dc9a1f8a4bad7824c0a6cbd5a12ea34ef8ecbac1ebbfcd01ce7e311598ee"
+    },
+    {
+      "id": "rammer_attack",
+      "title": "Таранщик — подготовка атаки",
+      "category": "Существа",
+      "seconds": 1.15,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -5.04,
+      "wav": "rammer_attack.wav",
+      "sha256": "5f9f7484396d5c351a68c42df3e11856f17253d2feef34dfea164b8b61942a03"
+    },
+    {
+      "id": "rammer_hit",
+      "title": "Таранщик — попадание",
+      "category": "Существа",
+      "seconds": 0.55,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -5.04,
+      "wav": "rammer_hit.wav",
+      "sha256": "0c98f939e678b08e1e12cba216a8adccede4e0d53941a30a9c4d01b1062ff403"
+    },
+    {
+      "id": "rammer_death",
+      "title": "Таранщик — гибель и уход в глубину",
+      "category": "Существа",
+      "seconds": 2.1,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -5.04,
+      "wav": "rammer_death.wav",
+      "sha256": "cd5835dd1ea61c357fa924324a89f7921d90791c379d669286647c496c5399af"
+    },
+    {
+      "id": "hunter_presence",
+      "title": "Охотник — приближение",
+      "category": "Существа",
+      "seconds": 2.4,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -5.04,
+      "wav": "hunter_presence.wav",
+      "sha256": "2ce4014d630d05c02365b46ebaeafd6881b59792e6d8d2c65a4b9b36ef384727"
+    },
+    {
+      "id": "hunter_attack",
+      "title": "Охотник — подготовка атаки",
+      "category": "Существа",
+      "seconds": 1.15,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -5.04,
+      "wav": "hunter_attack.wav",
+      "sha256": "917d8bb56692ba1a4ef02e5868d133a7698f6f0f8e94b698a0410a8eacaf3061"
+    },
+    {
+      "id": "hunter_hit",
+      "title": "Охотник — попадание",
+      "category": "Существа",
+      "seconds": 0.55,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -5.04,
+      "wav": "hunter_hit.wav",
+      "sha256": "fab01eb71a7dd91e45614cc57bdecff4f2d7124661eb489a9021702d27431191"
+    },
+    {
+      "id": "hunter_death",
+      "title": "Охотник — гибель и уход в глубину",
+      "category": "Существа",
+      "seconds": 2.1,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -5.04,
+      "wav": "hunter_death.wav",
+      "sha256": "c736f14fbf324b41ca312b5a09c5e7b1870af0a9916805c38337472bd23fa4e8"
+    },
+    {
+      "id": "impact_flesh_1",
+      "title": "Попадание по существу — вариант 1",
+      "category": "Попадания",
+      "seconds": 0.5,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -4.73,
+      "wav": "impact_flesh_1.wav",
+      "sha256": "90f5bdb742f74d0c9d8949bb9940db580001b259665540fd16b0c08533206f65"
+    },
+    {
+      "id": "impact_flesh_2",
+      "title": "Попадание по существу — вариант 2",
+      "category": "Попадания",
+      "seconds": 0.5,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -5.87,
+      "wav": "impact_flesh_2.wav",
+      "sha256": "dd5f8c80de898b542dd8f1ada39f2a6bd85d168f5166e295231c4d5ceb307e11"
+    },
+    {
+      "id": "impact_hull",
+      "title": "Удар по корпусу — тяжёлый глухой толчок",
+      "category": "Попадания",
+      "seconds": 1.7,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -3.88,
+      "wav": "impact_hull.wav",
+      "sha256": "a45e9b3a9e6f9bb002ab09e4af5c0ba1ff187ab1abb83282d8f5805e14cf05e2"
+    },
+    {
+      "id": "ui_hover",
+      "title": "Меню — наведение",
+      "category": "Интерфейс",
+      "seconds": 0.66,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -11.37,
+      "wav": "ui_hover.wav",
+      "sha256": "4e5f9f35db6c48bb45409816aa557fd4f7ed37d0464a6cc2e9c2fb8ce1176bf3"
+    },
+    {
+      "id": "ui_select",
+      "title": "Меню — выбор",
+      "category": "Интерфейс",
+      "seconds": 0.82,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -11.37,
+      "wav": "ui_select.wav",
+      "sha256": "f33e776788ad1a490fc5f8488516d7a464ea922e379754d4e55abb8b29c09e92"
+    },
+    {
+      "id": "ui_back",
+      "title": "Меню — назад",
+      "category": "Интерфейс",
+      "seconds": 0.82,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -11.37,
+      "wav": "ui_back.wav",
+      "sha256": "291b158c65419eb9b6d1d81cdfecc050368b735dad1c02a5f4a680ef8474fe43"
+    },
+    {
+      "id": "ui_start",
+      "title": "Запуск погружения",
+      "category": "Интерфейс",
+      "seconds": 0.98,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -11.37,
+      "wav": "ui_start.wav",
+      "sha256": "5ecd92948ef924756e89cdc3dce9005ef4f4a3e7e24f7c339d600b070905900d"
+    },
+    {
+      "id": "ui_pause",
+      "title": "Пауза",
+      "category": "Интерфейс",
+      "seconds": 0.82,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -11.37,
+      "wav": "ui_pause.wav",
+      "sha256": "3e589c394577619bcbd9af7a70d608eee728969d2dab7167e4aafe92bd823a1d"
+    },
+    {
+      "id": "ui_resume",
+      "title": "Продолжение",
+      "category": "Интерфейс",
+      "seconds": 0.82,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -11.37,
+      "wav": "ui_resume.wav",
+      "sha256": "6331446c16416dec39ba04b6a447a385c1f403ae535ee3cf60d1863e09d0ee84"
+    },
+    {
+      "id": "alarm_low",
+      "title": "Предупреждение — мало прочности",
+      "category": "Предупреждения",
+      "seconds": 1.02,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -6.56,
+      "wav": "alarm_low.wav",
+      "sha256": "a472a6d2c1f8e9b865feedfa80baafff2bf2de3e5482a68cafa6e1677fd962dc"
+    },
+    {
+      "id": "alarm_critical",
+      "title": "Предупреждение — критический корпус",
+      "category": "Предупреждения",
+      "seconds": 1.18,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -6.56,
+      "wav": "alarm_critical.wav",
+      "sha256": "b3894212041964b44f17163e81d755434acdf17eb5c0de27acf62db68b8cfa02"
+    },
+    {
+      "id": "result_win",
+      "title": "Победа — база достигнута",
+      "category": "Завершение",
+      "seconds": 4.2,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -6.02,
+      "wav": "result_win.wav",
+      "sha256": "91309050bbd870c8eea50025b64660c09bc38a8ca92456b7bab59311c4c4b992"
+    },
+    {
+      "id": "result_loss",
+      "title": "Поражение — связь потеряна",
+      "category": "Завершение",
+      "seconds": 4.2,
+      "loop": false,
+      "source": "procedural",
+      "peak_db": -6.02,
+      "wav": "result_loss.wav",
+      "sha256": "bcd61d9ca6eb79f45e6880af4a67359372715673e6a16834bab22cd03ed5f076"
+    },
+    {
+      "id": "voice_3",
+      "title": "Бортовой голос — «Три»",
+      "category": "Голос",
+      "seconds": 0.381,
+      "loop": false,
+      "source": "Piper ru_RU-denis-medium",
+      "peak_db": -4.44,
+      "wav": "voice_3.wav",
+      "sha256": "70a71a20516c802b68d705aaa97dbe7fda53d8f9bca86a86fdec97c244ba852a"
+    },
+    {
+      "id": "voice_2",
+      "title": "Бортовой голос — «Два»",
+      "category": "Голос",
+      "seconds": 0.44,
+      "loop": false,
+      "source": "Piper ru_RU-denis-medium",
+      "peak_db": -4.44,
+      "wav": "voice_2.wav",
+      "sha256": "a92ae24bd0fbfd70d7da3562e50dd40f787ca1cc8664502b19ce55562a9e4d87"
+    },
+    {
+      "id": "voice_1",
+      "title": "Бортовой голос — «Один»",
+      "category": "Голос",
+      "seconds": 0.47,
+      "loop": false,
+      "source": "Piper ru_RU-denis-medium",
+      "peak_db": -4.44,
+      "wav": "voice_1.wav",
+      "sha256": "785dc9fbf8177708786bd59e95585fb0d6492a1937364c9adec32d6dc06f661b"
+    },
+    {
+      "id": "countdown_review",
+      "title": "Отсчёт — «Три… два… один…»",
+      "category": "Голос",
+      "seconds": 3.25,
+      "loop": false,
+      "source": "Piper ru_RU-denis-medium",
+      "peak_db": -4.44,
+      "wav": "countdown_review.wav",
+      "sha256": "a22fe7a27e99732b9bcc264a89b4008553d7673f2aef041a4b9b03d9ecd1747e"
+    }
+  ],
+  "groups": [
+    {
+      "id": "preview_creaks",
+      "title": "Скрипы корпуса — два варианта",
+      "items": [
+        {
+          "id": "08_creak_1",
+          "start": 0,
+          "title": "Скрип корпуса — вариант 1"
+        },
+        {
+          "id": "08_creak_2",
+          "start": 2.4,
+          "title": "Скрип корпуса — вариант 2"
+        }
+      ]
+    },
+    {
+      "id": "preview_shots",
+      "title": "Выстрелы — три варианта",
+      "items": [
+        {
+          "id": "09_shot_1",
+          "start": 0,
+          "title": "Импульсная пушка — выстрел 1"
+        },
+        {
+          "id": "09_shot_2",
+          "start": 1.35,
+          "title": "Импульсная пушка — выстрел 2"
+        },
+        {
+          "id": "09_shot_3",
+          "start": 2.7,
+          "title": "Импульсная пушка — выстрел 3"
+        }
+      ]
+    },
+    {
+      "id": "preview_rammer",
+      "title": "Таранщик: приближение → атака → попадание → гибель",
+      "items": [
+        {
+          "id": "rammer_presence",
+          "start": 0,
+          "title": "Таранщик — приближение"
+        },
+        {
+          "id": "rammer_attack",
+          "start": 3.1,
+          "title": "Таранщик — подготовка атаки"
+        },
+        {
+          "id": "rammer_hit",
+          "start": 4.95,
+          "title": "Таранщик — попадание"
+        },
+        {
+          "id": "rammer_death",
+          "start": 6.2,
+          "title": "Таранщик — гибель и уход в глубину"
+        }
+      ]
+    },
+    {
+      "id": "preview_hunter",
+      "title": "Охотник: приближение → атака → попадание → гибель",
+      "items": [
+        {
+          "id": "hunter_presence",
+          "start": 0,
+          "title": "Охотник — приближение"
+        },
+        {
+          "id": "hunter_attack",
+          "start": 3.1,
+          "title": "Охотник — подготовка атаки"
+        },
+        {
+          "id": "hunter_hit",
+          "start": 4.95,
+          "title": "Охотник — попадание"
+        },
+        {
+          "id": "hunter_death",
+          "start": 6.2,
+          "title": "Охотник — гибель и уход в глубину"
+        }
+      ]
+    },
+    {
+      "id": "preview_hits",
+      "title": "Попадания по существам — два варианта",
+      "items": [
+        {
+          "id": "impact_flesh_1",
+          "start": 0,
+          "title": "Попадание по существу — вариант 1"
+        },
+        {
+          "id": "impact_flesh_2",
+          "start": 1.2,
+          "title": "Попадание по существу — вариант 2"
+        }
+      ]
+    },
+    {
+      "id": "preview_ui",
+      "title": "Меню: наведение → выбор → назад → запуск → пауза → продолжение",
+      "items": [
+        {
+          "id": "ui_hover",
+          "start": 0,
+          "title": "Меню — наведение"
+        },
+        {
+          "id": "ui_select",
+          "start": 1.36,
+          "title": "Меню — выбор"
+        },
+        {
+          "id": "ui_back",
+          "start": 2.88,
+          "title": "Меню — назад"
+        },
+        {
+          "id": "ui_start",
+          "start": 4.4,
+          "title": "Запуск погружения"
+        },
+        {
+          "id": "ui_pause",
+          "start": 6.08,
+          "title": "Пауза"
+        },
+        {
+          "id": "ui_resume",
+          "start": 7.6,
+          "title": "Продолжение"
+        }
+      ]
+    },
+    {
+      "id": "preview_alarms",
+      "title": "Предупреждения: мало прочности → критический корпус",
+      "items": [
+        {
+          "id": "alarm_low",
+          "start": 0,
+          "title": "Предупреждение — мало прочности"
+        },
+        {
+          "id": "alarm_critical",
+          "start": 1.72,
+          "title": "Предупреждение — критический корпус"
+        }
+      ]
+    }
+  ]
+}

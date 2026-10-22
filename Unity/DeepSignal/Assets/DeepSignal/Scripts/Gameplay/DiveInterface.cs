@@ -9,6 +9,7 @@ namespace DeepSignal.Gameplay
     public sealed class DiveInterface : MonoBehaviour
     {
         public Canvas hud,menu;
+        public DiveSceneGateway sceneGateway;
         public Text hull,score,chapter,clock,progress,hint;
         public Image[] hullSegments;
         public Image routeFill;
@@ -28,7 +29,7 @@ namespace DeepSignal.Gameplay
         public void Initialize(DiveSession session)
         {
             Session=session;fire=session.controls.FindAction("Bench/RightFire",true);tracked=session.controls.FindAction("Tracking/RightTracked",true);
-            primary.onClick.AddListener(Primary);secondary.onClick.AddListener(()=>Session.ReturnToPreparation());
+            primary.onClick.AddListener(Primary);secondary.onClick.AddListener(()=>{if(sceneGateway)sceneGateway.LoadMenu();else Session.ReturnToPreparation();});
         }
         void Primary(){if(Session.State==DiveState.Paused)Session.Resume();else Session.BeginAttempt();}
         public void StateChanged()
