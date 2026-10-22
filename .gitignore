@@ -1,0 +1,43 @@
+# Unity generated state (keep Assets, Packages, ProjectSettings and .meta files)
+/[Uu]nity/*/[Ll]ibrary/
+/[Uu]nity/*/[Tt]emp/
+/[Uu]nity/*/[Oo]bj/
+/[Uu]nity/*/[Ll]ogs/
+/[Uu]nity/*/[Uu]ser[Ss]ettings/
+/[Uu]nity/*/[Bb]uild/
+/[Uu]nity/*/[Bb]uilds/
+/[Uu]nity/*/[Mm]emoryCaptures/
+/[Uu]nity/*/[Rr]ecordings/
+/[Uu]nity/*/.vs/
+/[Uu]nity/*/.vscode/
+/[Uu]nity/*/.idea/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.unityproj
+*.opendb
+*.VC.db
+# Local outputs and caches
+/Builds/
+/Captures/*.mp4
+/Captures/*.mov
+/Captures/*.webm
+*.log
+*.tmp
+*.blend1
+*.blend2
+.DS_Store
+Thumbs.db
+Desktop.ini
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.keystore
