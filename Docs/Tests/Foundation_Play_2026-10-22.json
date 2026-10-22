@@ -1,0 +1,5 @@
+{
+    "success": true,
+    "utc": "2026-10-22T17:33:08.4696611Z",
+    "detail": "PASS: virtual keyboard -> serialized bindings -> scene; start, decoded chair motion, pause, no auto-resume, explicit restart, disable. No OS keyboard, headset, UDP or hardware test."
+}

@@ -1,0 +1,6 @@
+{
+    "success": true,
+    "utc": "2026-10-22T17:22:29.6952289Z",
+    "frames": 7,
+    "detail": "OpenXR configured; vendor encoder, escaping, CRC, stop/restart and limiter checked IN MEMORY. No UDP/COM. Headset not tested."
+}

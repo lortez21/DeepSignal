@@ -42,6 +42,9 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0"
+    "com.unity.modules.xr": "1.0.0",
+    "com.unity.xr.openxr": "1.16.1",
+    "com.unity.xr.interaction.toolkit": "3.0.9",
+    "com.tvp.futurift-plugin": "https://github.com/RTU-TVP/FutuRIFT-Plugin-Unity.git?path=src/FutuRIFT-Plugin/Assets/Plugins/FutuRIFT#af84ca5c2d75ec5d648c8ff85dcefb0912bef070"
   }
 }
