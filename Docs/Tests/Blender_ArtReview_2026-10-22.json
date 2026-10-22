@@ -1,0 +1,66 @@
+{
+  "file": "DeepSignal_ArtReview_v01.blend",
+  "status": "PASS",
+  "scope": "Blender only; not Unity, headset or hardware",
+  "checks": {
+    "finite_vertices": true,
+    "source_mesh_uvs": true,
+    "review_camera_count": true
+  },
+  "rigs": {
+    "Rammer": {
+      "Swim": {
+        "preview_frame": 24,
+        "pose_delta_from_start": 2.316304,
+        "action_present": true
+      },
+      "Telegraph": {
+        "preview_frame": 76,
+        "pose_delta_from_start": 2.007635,
+        "action_present": true
+      },
+      "Attack": {
+        "preview_frame": 110,
+        "pose_delta_from_start": 4.946293,
+        "action_present": true
+      },
+      "Hit": {
+        "preview_frame": 134,
+        "pose_delta_from_start": 5.505707,
+        "action_present": true
+      },
+      "Defeat": {
+        "preview_frame": 185,
+        "pose_delta_from_start": 17.151005,
+        "action_present": true
+      }
+    },
+    "Hunter": {
+      "Swim": {
+        "preview_frame": 24,
+        "pose_delta_from_start": 2.316304,
+        "action_present": true
+      },
+      "Telegraph": {
+        "preview_frame": 76,
+        "pose_delta_from_start": 2.007635,
+        "action_present": true
+      },
+      "Attack": {
+        "preview_frame": 110,
+        "pose_delta_from_start": 4.946293,
+        "action_present": true
+      },
+      "Hit": {
+        "preview_frame": 134,
+        "pose_delta_from_start": 5.505707,
+        "action_present": true
+      },
+      "Defeat": {
+        "preview_frame": 185,
+        "pose_delta_from_start": 17.151005,
+        "action_present": true
+      }
+    }
+  }
+}

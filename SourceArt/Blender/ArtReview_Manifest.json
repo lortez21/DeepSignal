@@ -1,0 +1,105 @@
+{
+  "01_SUBMERSIBLE_DS07": {
+    "objects": 146,
+    "mesh_triangles": 31690,
+    "notes": {
+      "asset_notes": "Exterior and seated interior. Forward +Y, metres. Guns are separate collections. Preview glass and procedural shading need URP recreation."
+    }
+  },
+  "02_TURRET_SINGLE": {
+    "objects": 25,
+    "mesh_triangles": 6616,
+    "notes": {
+      "pivot_notes": "Yaw_PIVOT rotates Z; Pitch_PIVOT rotates X; Recoil_SLIDER moves local Y. Unity conversion applies on FBX export."
+    }
+  },
+  "03_RAMMER": {
+    "objects": 71,
+    "mesh_triangles": 41052,
+    "notes": {
+      "animation_clips": "Swim / Telegraph / Attack / Hit / Defeat (in-place; movement belongs to gameplay)"
+    }
+  },
+  "04_HUNTER": {
+    "objects": 57,
+    "mesh_triangles": 34204,
+    "notes": {
+      "animation_clips": "Swim / Telegraph / Attack / Hit / Defeat (in-place; movement belongs to gameplay)"
+    }
+  },
+  "05_ROCK_01": {
+    "objects": 1,
+    "mesh_triangles": 320,
+    "notes": {}
+  },
+  "05_ROCK_02": {
+    "objects": 1,
+    "mesh_triangles": 320,
+    "notes": {}
+  },
+  "05_ROCK_03": {
+    "objects": 1,
+    "mesh_triangles": 320,
+    "notes": {}
+  },
+  "05_ROCK_04": {
+    "objects": 1,
+    "mesh_triangles": 320,
+    "notes": {}
+  },
+  "05_ROCK_05": {
+    "objects": 1,
+    "mesh_triangles": 320,
+    "notes": {}
+  },
+  "05_ROCK_06": {
+    "objects": 1,
+    "mesh_triangles": 320,
+    "notes": {}
+  },
+  "06_STATION_SUPPORT": {
+    "objects": 24,
+    "mesh_triangles": 992,
+    "notes": {}
+  },
+  "07_STATION_TRUSS": {
+    "objects": 22,
+    "mesh_triangles": 1128,
+    "notes": {}
+  },
+  "08_STATION_PIPE": {
+    "objects": 22,
+    "mesh_triangles": 4296,
+    "notes": {}
+  },
+  "09_STATION_BULKHEAD": {
+    "objects": 16,
+    "mesh_triangles": 212,
+    "notes": {}
+  },
+  "10_STATION_ARCH": {
+    "objects": 12,
+    "mesh_triangles": 164,
+    "notes": {}
+  },
+  "11_STATION_WRECK": {
+    "objects": 8,
+    "mesh_triangles": 580,
+    "notes": {}
+  },
+  "12_SAFE_DOCK": {
+    "objects": 36,
+    "mesh_triangles": 372,
+    "notes": {}
+  },
+  "13_TRAINING_TARGET": {
+    "objects": 11,
+    "mesh_triangles": 6120,
+    "notes": {}
+  },
+  "14_SEABED_DECOR": {
+    "objects": 38,
+    "mesh_triangles": 6044,
+    "notes": {}
+  }
+}
