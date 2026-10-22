@@ -28,6 +28,10 @@ namespace DeepSignal.Gameplay
         public RouteSection[] sections;
         public ParticleSystem silt;
         public DiveInterface ui;
+        public event Action<float> SimulationAdvanced;
+        public event Action<DiveState> StateTransition;
+        public event Action AttemptReset;
+        public event Action<int,Vector3> HullDamaged;
         public DiveState State { get; private set; }=DiveState.Playing;
         public DiveResult Result { get; private set; }
         public float Countdown { get; private set; }
@@ -130,6 +134,7 @@ namespace DeepSignal.Gameplay
             if(ui && State==DiveState.Playing && (Hull<=0 || Arrived))Finish();
             if(!IsRunning){SetAnimations(false);leftGun.StopEffects();rightGun.StopEffects();}
             RefreshHUD();
+            SimulationAdvanced?.Invoke(dt);
         }
         private void SetShip()
         {
@@ -140,10 +145,11 @@ namespace DeepSignal.Gameplay
                 if(section.root.activeSelf!=active)section.root.SetActive(active);
             }
         }
-        public void DamageHull(int damage)
+        public void DamageHull(int damage, Vector3? impactPosition=null)
         {
             if(!IsRunning || damage<=0)return;
             Hull=Mathf.Max(0,Hull-damage);HullImpacts++;damageTimer=.45f;
+            HullDamaged?.Invoke(damage,impactPosition??ship.position);
             if(ui && Hull==0)Finish();
         }
         public void RegisterKill(EnemyKind kind){if(!IsRunning)return;Kills++;Score+=kind==EnemyKind.Rammer?100:150;}
@@ -210,6 +216,7 @@ namespace DeepSignal.Gameplay
             State=state;SetAnimations(IsRunning);
             leftGun.StopEffects();rightGun.StopEffects();
             if(ui)ui.StateChanged();
+            StateTransition?.Invoke(state);
         }
         private void ResetAttempt()
         {
@@ -224,6 +231,7 @@ namespace DeepSignal.Gameplay
             if(mechanisms!=null)foreach(var a in mechanisms)if(a && a.enabled && a.clip)
             {a.Rewind();a.Play();foreach(AnimationState clip in a)clip.speed=0;}
             SetShip();Physics.SyncTransforms();
+            AttemptReset?.Invoke();
         }
         private void OnApplicationPause(bool value){OnApplicationFocus(!value);}
         [Serializable] public struct RouteSection { public GameObject root;public float from,to; }

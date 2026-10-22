@@ -7,9 +7,10 @@ namespace DeepSignal.Gameplay
         public Transform yawPivot,pitchPivot,recoil,muzzle;
         public LineRenderer tracer;
         public Transform reticle,impact,flash;
+        public DiveWeaponEffects waterEffects;
         public int Shots { get; private set; }
         public int Hits { get; private set; }
-        public bool EffectsVisible => tracer.enabled || flash.gameObject.activeSelf || impact.gameObject.activeSelf;
+        public bool EffectsVisible => tracer.enabled || flash.gameObject.activeSelf || impact.gameObject.activeSelf || (waterEffects && waterEffects.Visible);
         private Quaternion yawRest,pitchRest;
         private Vector3 recoilRest;
         private float yaw,pitch,cooldown,effectTime,recoilValue;
@@ -28,6 +29,7 @@ namespace DeepSignal.Gameplay
         }
         public void Tick(float dt, Vector3 point, bool held, bool allowInput)
         {
+            if(waterEffects)waterEffects.Tick(dt,session.ManualSimulation);
             cooldown=Mathf.Max(0,cooldown-dt);effectTime-=dt;recoilValue=Mathf.MoveTowards(recoilValue,0,dt*9);
             if(!held)armed=true;
             if(allowInput)
@@ -59,20 +61,24 @@ namespace DeepSignal.Gameplay
             if(!session.IsRunning || cooldown>.0001f)return false;
             cooldown=.25f;Shots++;recoilValue=1;effectTime=.075f;
             Vector3 end=muzzle.position+muzzle.forward*45;
+            Vector3 normal=-muzzle.forward;bool organic=false,hasHit=false;
             if(Physics.SphereCast(muzzle.position,.055f,muzzle.forward,out var hit,45,~0,QueryTriggerInteraction.Ignore))
             {
                 end=hit.point;
                 var target=hit.collider.GetComponentInParent<CombatTarget>();
+                normal=hit.normal;hasHit=true;organic=target is DiveEnemy;
                 if(target && target.CanBeHit){target.TakeHit(10);Hits++;session.ConfirmHit();}
                 impact.position=hit.point;impact.gameObject.SetActive(true);
             }
             tracer.SetPosition(0,muzzle.position);tracer.SetPosition(1,end);tracer.enabled=true;
             flash.gameObject.SetActive(true);
+            if(waterEffects){waterEffects.Fire(muzzle.position,end,normal,organic,hasHit);tracer.enabled=false;flash.gameObject.SetActive(false);impact.gameObject.SetActive(false);}
             return true;
         }
         public void StopEffects()
         {
             armed=false;
+            if(waterEffects)waterEffects.Clear();
             if(tracer)tracer.enabled=false;
             if(flash)flash.gameObject.SetActive(false);
             if(impact)impact.gameObject.SetActive(false);

@@ -1,0 +1,5 @@
+{
+    "success": true,
+    "utc": "2026-10-22T22:41:59.3266565Z",
+    "detail": "Default off; explicit arm; pause/countdown/end gates; focus recovery waits; stale source >0.5s, NaN/infinite dt, sink loss latch errors; ack does not arm; ±4/±3 degree envelope and retry reset.\nFull 480s actual-cast run unchanged: 32 kills, hull 100, score 4800; preview 4801 samples; max pitch 3,803, roll 2,599, rate 5,000 deg/s; peak live particles 694.\nNo-fire defeat 161,82s, impacts 7; preview stopped; visual effects cleared.\nAmbient animation follows game time, pause freezes bubbles, restart clears particles and motion samples; shader import has no compiler errors."
+}

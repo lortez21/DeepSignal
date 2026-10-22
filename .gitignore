@@ -49,3 +49,6 @@ Desktop.ini
 
 # Temporary material and lighting diagnostics; final stage review images are versioned.
 /Captures/Unity_Stage04/Diagnostics/
+
+# Reproducible frames used to assemble the final stage 9 review clip.
+/Captures/Unity_Stages08_09/Clip/

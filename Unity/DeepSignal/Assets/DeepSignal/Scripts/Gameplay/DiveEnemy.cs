@@ -7,6 +7,7 @@ namespace DeepSignal.Gameplay
     public sealed class DiveEnemy : CombatTarget
     {
         public EnemyKind kind;
+        public bool smoothRetreat;
         public Animator animator;
         public LineRenderer warning;
         public Collider hitShape;
@@ -80,7 +81,7 @@ namespace DeepSignal.Gameplay
                     Place(Vector3.Lerp(hold,impact,Mathf.Clamp01(clock/attackDuration)));
                     if(clock>=attackDuration)
                     {
-                        if(!AttackConsumed){AttackConsumed=true;session.DamageHull(kind==EnemyKind.Rammer?15:10);}
+                        if(!AttackConsumed){AttackConsumed=true;session.DamageHull(kind==EnemyKind.Rammer?15:10,transform.position);}
                         start=session.ship.InverseTransformPoint(transform.position);
                         SetPhase(EnemyPhase.Retreat);
                     }
@@ -88,7 +89,8 @@ namespace DeepSignal.Gameplay
                 case EnemyPhase.Retreat:
                     Vector3 retreat=Vector3.Lerp(start,new Vector3(side*9,-2,-6),Mathf.Clamp01(clock/2.3f));
                     transform.position=session.ship.TransformPoint(retreat);
-                    transform.rotation=Quaternion.LookRotation(session.ship.TransformDirection(new Vector3(side,0,-1)),session.ship.up);
+                    var retreatRotation=Quaternion.LookRotation(session.ship.TransformDirection(new Vector3(side,0,-1)),session.ship.up);
+                    transform.rotation=smoothRetreat?Quaternion.RotateTowards(transform.rotation,retreatRotation,dt*130):retreatRotation;
                     if(clock>=2.3f)Finish();
                     break;
                 case EnemyPhase.Defeated:
