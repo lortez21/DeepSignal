@@ -60,12 +60,17 @@ namespace DeepSignal.Gameplay
         private Animation[] mechanisms;
         private bool animationRunning;
         public static readonly Wave[] Waves={
-            new(52,false),new(70,false),new(90,false),new(108,false),
-            new(126,false),new(128,false),new(151,false),new(154,false),new(178,false),new(181,false),
-            new(237,true),new(249,true),new(268,false),new(271,true),new(294,false),new(321,true),new(324,false),
-            new(342,false),new(344,true),new(347,true),new(363,false),new(365,false),new(368,true),
-            new(386,false),new(388,true),new(391,true),new(410,false),new(412,true),new(415,false),
-            new(436,false),new(438,true),new(440,true)};
+            // Four singles after the tutorial, nine pairs, then twelve mixed triples.
+            new(38,false),new(54,false),new(70,false),new(86,false),
+            new(104,false),new(107,false),new(123,false),new(126,false),
+            new(142,true),new(145,false),new(161,false),new(164,true),new(180,false),new(183,false),
+            new(199,true),new(202,false),new(218,false),new(221,true),new(237,true),new(240,false),new(256,false),new(259,true),
+            new(274,false),new(276,false),new(279,true),new(290,false),new(292,true),new(295,true),
+            new(306,false),new(308,true),new(311,false),new(322,false),new(324,true),new(327,true),
+            new(338,false),new(340,false),new(343,true),new(354,false),new(356,true),new(359,true),
+            new(370,false),new(372,false),new(375,true),new(386,false),new(388,true),new(391,true),
+            new(402,false),new(404,true),new(407,false),new(418,false),new(420,true),new(423,true),
+            new(434,false),new(436,true),new(439,true),new(450,false),new(452,true),new(455,true)};
 
         private void OnEnable(){controls?.Enable();}
         private void OnDisable(){controls?.Disable();SetAnimations(false);leftGun?.StopEffects();rightGun?.StopEffects();}
@@ -183,7 +188,7 @@ namespace DeepSignal.Gameplay
             hullBar.rectTransform.anchorMax=new Vector2(.03f+.94f*Hull/100f,.34f);
             hullBar.color=Hull>35?new Color(.25f,.8f,.8f):new Color(1,.35f,.15f);
             readout.color=damageTimer>0?new Color(1,.4f,.2f):hitTimer>0?Color.white:new Color(.65f,.9f,.92f);
-            instructions.text=Hull==0?"КОРПУС ПОВРЕЖДЁН · ПРОСМОТР ОСТАНОВЛЕН":Arrived?"АППАРАТ ДОСТИГ ДОКА":Elapsed<45?
+            instructions.text=Hull==0?"КОРПУС ПОВРЕЖДЁН · ПРОСМОТР ОСТАНОВЛЕН":Arrived?"АППАРАТ ДОСТИГ ДОКА":Elapsed<30?
                 (XRSettings.isDeviceActive?"КУРКИ — ОГОНЬ · НАВЕДИ ПУШКИ НА МИШЕНИ":"МЫШЬ — ПРИЦЕЛ · ЛКМ / ПКМ — ПУШКИ · СКМ — ОБЗОР · R — ВПЕРЁД"):
                 damageTimer>0?"УДАР ПО КОРПУСУ":hitTimer>0?"ПОПАДАНИЕ":"";
         }

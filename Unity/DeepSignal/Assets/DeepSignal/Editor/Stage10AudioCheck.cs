@@ -88,12 +88,12 @@ namespace DeepSignal.Editor
                 {
                     for(int i=0;i<100&&s.IsRunning;i++){s.Advance(.1f);foreach(var enemy in s.Enemies)if(enemy.CanBeHit)enemy.TakeHit(100);}
                     if(s.IsRunning)return;
-                    Need(s.State==DiveState.Victory&&s.Elapsed==480&&s.Spawned==32,"Eight-minute route did not reach victory");
+                    Need(s.State==DiveState.Victory&&s.Elapsed==480&&s.Spawned==DiveSession.Waves.Length,"Eight-minute route did not reach victory");
                     Need(Count(SoundCue.Victory)==1,"Victory cue missing/duplicate");
                     for(int i=0;i<12;i++){s.BeginAttempt();s.Advance(3.01f);s.DamageHull(100);}
                     Need(Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Length==27,"Sources leaked after retries");
                     Need(!Object.FindFirstObjectByType<DeepSignal.Motion.DiveMotionPreview>().EnabledByOperator,"Audio armed movement preview");
-                    checks.Add("Hull impacts, two warning thresholds; defeat and retry; complete 480-second route/32 spawns to victory; twelve additional retries without source growth; platform preview stays disabled.");
+                    checks.Add("Hull impacts, two warning thresholds; defeat and retry; complete 480-second route/all scheduled spawns to victory; twelve additional retries without source growth; platform preview stays disabled.");
                     s.ui.secondary.onClick.Invoke();phase=4;return;
                 }
                 if(phase==4)

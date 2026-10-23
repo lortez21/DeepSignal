@@ -51,6 +51,6 @@ namespace DeepSignal.Gameplay
             cumulative=new float[1921];
             for(int i=1;i<cumulative.Length;i++) cumulative[i]=cumulative[i-1]+Vector3.Distance(Position(i*.25f),Position((i-1)*.25f));
         }
-        public static string Chapter(float time) => time<45?"ОТПРАВЛЕНИЕ":time<120?"ПЕРВЫЕ КОНТАКТЫ":time<195?"ОПОРЫ СТАНЦИИ":time<255?"ПОПЕРЕЧНОЕ ТЕЧЕНИЕ":time<330?"ОБЛОМКИ И АРКА":time<435?"ОПАСНЫЙ КОРИДОР":"ЗАЩИЩЁННЫЙ ДОК";
+        public static string Chapter(float time) => time<30?"ОТПРАВЛЕНИЕ":time<120?"ПЕРВЫЕ КОНТАКТЫ":time<195?"ОПОРЫ СТАНЦИИ":time<255?"ПОПЕРЕЧНОЕ ТЕЧЕНИЕ":time<330?"ОБЛОМКИ И АРКА":time<435?"ОПАСНЫЙ КОРИДОР":"ЗАЩИЩЁННЫЙ ДОК";
     }
 }

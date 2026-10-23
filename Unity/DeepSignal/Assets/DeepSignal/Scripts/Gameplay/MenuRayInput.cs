@@ -13,7 +13,17 @@ namespace DeepSignal.Gameplay
         public bool ManualSimulation {get;set;}
         Button hovered,pressed; bool heldBefore,armed,focused=true;
         InputAction fire,tracked;
-        void OnEnable(){controls.Enable();fire=controls.FindAction("Bench/RightFire",true);tracked=controls.FindAction("Tracking/RightTracked",true);}
+        Button[] buttons;
+        EventSystem pointerSystem;
+        PointerEventData pointerData;
+        void OnEnable(){controls.Enable();fire=controls.FindAction("Bench/RightFire",true);tracked=controls.FindAction("Tracking/RightTracked",true);RefreshTargets();}
+        // Include hidden pages once; their active/interactable state is checked on each ray.
+        public void RefreshTargets(){buttons=canvas.GetComponentsInChildren<Button>(true);}
+        PointerEventData Data()
+        {
+            if(pointerData==null||pointerSystem!=EventSystem.current){pointerSystem=EventSystem.current;pointerData=new PointerEventData(pointerSystem);}
+            pointerData.Reset();pointerData.button=PointerEventData.InputButton.Left;return pointerData;
+        }
         void OnDisable(){Cancel();controls.Disable();}
         void OnApplicationFocus(bool value){focused=value;if(!value)Cancel();}
         void Update()
@@ -32,10 +42,10 @@ namespace DeepSignal.Gameplay
             if(plane.Raycast(ray,out float d)&&d>0&&d<5)
             {
                 distance=d;var point=ray.GetPoint(d);
-                foreach(var b in canvas.GetComponentsInChildren<Button>())
-                    if(b.IsActive()&&b.IsInteractable()&&((RectTransform)b.transform).rect.Contains(b.transform.InverseTransformPoint(point))){hit=b;break;}
+                foreach(var b in buttons)
+                    if(b&&b.IsActive()&&b.IsInteractable()&&((RectTransform)b.transform).rect.Contains(b.transform.InverseTransformPoint(point))){hit=b;break;}
             }
-            var data=new PointerEventData(EventSystem.current);
+            var data=Data();
             if(hovered!=hit){if(hovered)ExecuteEvents.Execute(hovered.gameObject,data,ExecuteEvents.pointerExitHandler);hovered=hit;if(hit)ExecuteEvents.Execute(hit.gameObject,data,ExecuteEvents.pointerEnterHandler);}
             if(!held&&!heldBefore)armed=true;
             if(held&&!heldBefore&&armed){pressed=hit;if(pressed)ExecuteEvents.Execute(pressed.gameObject,data,ExecuteEvents.pointerDownHandler);}
@@ -51,7 +61,7 @@ namespace DeepSignal.Gameplay
         }
         public void Cancel()
         {
-            if(EventSystem.current){var p=new PointerEventData(EventSystem.current);if(pressed)ExecuteEvents.Execute(pressed.gameObject,p,ExecuteEvents.pointerUpHandler);if(hovered)ExecuteEvents.Execute(hovered.gameObject,p,ExecuteEvents.pointerExitHandler);}
+            if((pressed||hovered)&&EventSystem.current){var p=Data();if(pressed)ExecuteEvents.Execute(pressed.gameObject,p,ExecuteEvents.pointerUpHandler);if(hovered)ExecuteEvents.Execute(hovered.gameObject,p,ExecuteEvents.pointerExitHandler);}
             hovered=pressed=null;armed=heldBefore=false;if(line)line.enabled=false;if(dot)dot.gameObject.SetActive(false);
         }
     }

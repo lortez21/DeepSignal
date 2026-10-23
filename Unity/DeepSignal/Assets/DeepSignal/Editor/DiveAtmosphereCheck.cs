@@ -61,10 +61,10 @@ namespace DeepSignal.Editor
                 if(s.IsRunning)return;
                 if(phase==1)
                 {
-                    Need(s.State==DiveState.Victory&&s.Kills==32&&s.Score==4800&&s.Hull==100,"Baseline balance changed: "+s.State+" "+s.Kills+" "+s.Score+" "+s.Hull);
+                    Need(s.State==DiveState.Victory&&s.Kills==DiveSession.Waves.Length&&s.Score==DiveSession.Waves.Sum(w=>w.hunter?150:100)+1000&&s.Hull==100,"Baseline balance changed: "+s.State+" "+s.Kills+" "+s.Score+" "+s.Hull);
                     Need(p.State==PreviewState.Disabled&&!p.EnabledByOperator&&maxRate<=5.01f,"Preview still active on victory or slew limit exceeded");
                     Need(p.Samples.Count>4700&&p.Samples.Count<=4801,"Unexpected recording sample count: "+p.Samples.Count);p.ExportCsv(Path.Combine(Folder,"Motion_FullRoute.csv"));
-                    checks.Add($"Full 480s actual-cast run unchanged: 32 kills, hull 100, score 4800; preview {p.Samples.Count} samples; max pitch {maxPitch:F3}, roll {maxRoll:F3}, rate {maxRate:F3} deg/s; peak live particles {peakParticles}.");
+                    checks.Add($"Full 480s actual-cast run: {s.Kills} kills, hull {s.Hull}, score {s.Score}; preview {p.Samples.Count} samples; max pitch {maxPitch:F3}, roll {maxRoll:F3}, rate {maxRate:F3} deg/s; peak live particles {peakParticles}.");
                     Capture(s.playerCamera,"05_Victory");Need(!s.leftGun.EffectsVisible&&!s.rightGun.EffectsVisible,"Effects survive victory");
                     Begin();Need(p.EnablePreview(),"No-fire arm failed");phase=2;captured=0;return;
                 }

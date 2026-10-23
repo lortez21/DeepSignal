@@ -1,0 +1,23 @@
+{
+    "success": true,
+    "development": true,
+    "buildCreated": false,
+    "headsetTested": false,
+    "physicalMotionEnabled": false,
+    "utc": "2026-10-23T03:26:28.6529161Z",
+    "profile": "Assets/Settings/BuildProfiles/DeepSignal-PCVR-Check.asset",
+    "target": "StandaloneWindows64",
+    "graphicsAPI": "Direct3D11",
+    "xrRenderMode": "SinglePassInstanced",
+    "error": "",
+    "scenes": [
+        "Assets/DeepSignal/Scenes/MainMenu.unity",
+        "Assets/DeepSignal/Scenes/Dive.unity"
+    ],
+    "stereoFeatures": [
+        "MetaQuestTouchPlusControllerProfile Standalone",
+        "OculusTouchControllerProfile Standalone"
+    ],
+    "shaderErrors": [],
+    "dependencies": 308
+}

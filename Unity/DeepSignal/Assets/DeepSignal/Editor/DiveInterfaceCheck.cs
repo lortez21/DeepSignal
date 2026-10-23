@@ -54,9 +54,9 @@ namespace DeepSignal.Editor
                 if(s.IsRunning)return;
                 if(phase==1)
                 {
-                    Need(s.State==DiveState.Victory&&s.Hull==100&&s.Spawned==32&&s.Kills==32,"Full route bot did not reach expected victory: "+s.State+" "+s.Elapsed+" "+s.Hull);
-                    Need(s.Score==4800&&s.Result.score==4800&&s.Result.bonus==1000&&s.Result.progress>.9999f,"Victory score/bonus/distance incorrect");
-                    Terminal();Capture("04_Victory");checks.Add("Full 480s actual-cast bot run: 32 kills, hull 100, enemy score 3800 + return/hull bonus 1000 = 4800, credited once.");
+                    Need(s.State==DiveState.Victory&&s.Hull==100&&s.Spawned==DiveSession.Waves.Length&&s.Kills==DiveSession.Waves.Length,"Full route bot did not reach expected victory: "+s.State+" "+s.Elapsed+" "+s.Hull);
+                    Need(s.Score==DiveSession.Waves.Sum(w=>w.hunter?150:100)+1000&&s.Result.score==s.Score&&s.Result.bonus==1000&&s.Result.progress>.9999f,"Victory score/bonus/distance incorrect");
+                    Terminal();Capture("04_Victory");checks.Add("Full 480s actual-cast bot run: all scheduled enemies killed, hull 100, enemy score plus return/hull bonus 1000, credited once.");
                     Click(s.ui.primary);ResetCheck();Countdown();phase=2;return;
                 }
                 if(phase==2)

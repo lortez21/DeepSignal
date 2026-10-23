@@ -23,7 +23,7 @@ namespace DeepSignal.Editor
     {
         const string Request = "Library/DeepSignal.Stage12Check.request";
         const string Folder = "../../Captures/Unity_Stage12";
-        static bool running, hadMusic, hadEffects, oldBackground;
+        static bool running, hadMusic, hadEffects, oldBackground, capture=true;
         static float oldMusic, oldEffects, frozen;
         static int phase, inputStep;
         static double deadline, next;
@@ -44,6 +44,7 @@ namespace DeepSignal.Editor
                 { EditorSceneManager.OpenScene(MainMenuSetup.MenuPath); EditorApplication.EnterPlaymode(); return; }
                 if (!running && File.Exists(Request) && EditorApplication.isPlaying)
                 {
+                    capture=File.ReadAllText(Request).Trim()!="validate";
                     File.Delete(Request); running = true; phase = 0; checks.Clear(); errors.Clear(); deadline = EditorApplication.timeSinceStartup + 180;
                     hadMusic = PlayerPrefs.HasKey("DeepSignal.Music"); hadEffects = PlayerPrefs.HasKey("DeepSignal.Effects"); oldMusic = MainMenuPanel.Music; oldEffects = MainMenuPanel.Effects;
                     oldBackground = Application.runInBackground; Application.runInBackground = true; EditorApplication.isPaused = false;
@@ -114,7 +115,7 @@ namespace DeepSignal.Editor
                 {
                     for (int i = 0; i < 100 && session.IsRunning; i++) { session.Advance(.2f); foreach (var enemy in session.Enemies) if (enemy.CanBeHit) enemy.TakeHit(100); }
                     if (session.IsRunning) return;
-                    Need(session.State == DiveState.Victory && session.Elapsed == 480 && session.Spawned == 32, "Full route did not reach victory");
+                    Need(session.State == DiveState.Victory && session.Elapsed == 480 && session.Spawned == DiveSession.Waves.Length, "Full route did not reach victory");
                     Need(session.ui.menuContent.activeSelf && !session.ui.pausePanel.gameObject.activeSelf && session.ui.title.text == "БАЗА ДОСТИГНУТА", "Approved victory panel changed/hidden");
                     Capture(session.playerCamera, null, "Victory"); Click(session.ui, session.ui.primary);
                     Need(session.State == DiveState.Countdown && session.Hull == 100 && session.Elapsed == 0 && session.Score == 0, "Victory retry reset failed");
@@ -123,7 +124,7 @@ namespace DeepSignal.Editor
                     Capture(session.playerCamera, null, "Defeat"); Click(session.ui, session.ui.primary);
                     Need(session.State == DiveState.Countdown && session.Hull == 100 && session.Elapsed == 0 && session.Enemies.Count == 0, "Defeat retry reset failed");
                     session.Advance(3.01f); session.TogglePause(); Click(session.ui, session.ui.ActiveSecondary); Need(session.ui.sceneGateway.Busy, "New Main Menu button not connected");
-                    checks.Add("Full 480s route / 32 spawns; approved Russian victory/defeat panels preserved; both result retries reset state; new pause Main Menu button starts scene transition."); phase = 3; return;
+                    checks.Add($"Full 480s route / {DiveSession.Waves.Length} spawns; approved Russian victory/defeat panels preserved; both result retries reset state; new pause Main Menu button starts scene transition."); phase = 3; return;
                 }
                 if (phase == 3)
                 {
@@ -168,6 +169,7 @@ namespace DeepSignal.Editor
         }
         static void Capture(Camera camera, Transform panel, string name)
         {
+            if(!capture)return;
             var position = camera.transform.position; var fov = camera.fieldOfView; var aspect = camera.aspect;
             var data = camera.GetUniversalAdditionalCameraData(); var aa = data.antialiasing; var quality = data.antialiasingQuality;
             try

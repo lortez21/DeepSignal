@@ -28,6 +28,10 @@ namespace DeepSignal.Gameplay
         private Button hovered,pressed;
         private bool armed,wasHeld;
         private InputAction fire,tracked;
+        private EventSystem pointerSystem;
+        private PointerEventData pointerData;
+        private int shownHull=-1,shownScore=-1,shownSecond=-1,shownPercent=-1,shownCountdown=-1;
+        private float shownProgress=-1;
         private static readonly Color Cyan=new(.35f,.94f,.93f),Orange=new(1,.38f,.17f),White=new(.88f,.98f,1);
         public void Initialize(DiveSession session)
         {
@@ -81,13 +85,21 @@ namespace DeepSignal.Gameplay
         public void Refresh()
         {
             if(!Session)return;
-            hull.text=Session.Hull+"%";hull.color=Session.Hull>35?White:Orange;
-            for(int i=0;i<hullSegments.Length;i++)hullSegments[i].color=i<Mathf.CeilToInt(Session.Hull/10f)?(Session.Hull>35?Cyan:Orange):new Color(.08f,.2f,.23f);
-            score.text=Session.Score.ToString("0000");chapter.text=Session.Elapsed>=435?"ПОДХОД К БАЗЕ":DiveRoute.Chapter(Session.Elapsed);
-            clock.text=TimeLabel(Session.Elapsed)+" / 8:00";progress.text=$"{Session.Progress*100:0}%";
-            routeFill.rectTransform.anchorMax=new Vector2(Session.Progress,1);
-            hint.text=Session.State==DiveState.Playing?(Session.Elapsed<45?"КУРКИ — ОГОНЬ    •    X — ПАУЗА":"X — ПАУЗА"):"";
-            countdown.text=Mathf.CeilToInt(Session.Countdown).ToString();
+            if(shownHull!=Session.Hull)
+            {
+                shownHull=Session.Hull;hull.text=shownHull+"%";hull.color=shownHull>35?White:Orange;
+                for(int i=0;i<hullSegments.Length;i++)hullSegments[i].color=i<Mathf.CeilToInt(shownHull/10f)?(shownHull>35?Cyan:Orange):new Color(.08f,.2f,.23f);
+            }
+            if(shownScore!=Session.Score){shownScore=Session.Score;score.text=shownScore.ToString("0000");}
+            int second=Mathf.FloorToInt(Session.Elapsed);
+            if(shownSecond!=second){shownSecond=second;clock.text=TimeLabel(second)+" / 8:00";chapter.text=second>=435?"ПОДХОД К БАЗЕ":DiveRoute.Chapter(second);}
+            float p=Session.Progress;int percent=Mathf.RoundToInt(p*100);
+            if(shownPercent!=percent){shownPercent=percent;progress.text=percent+"%";}
+            // Preserve the smooth route strip; only discrete labels are cached.
+            if(shownProgress!=p){shownProgress=p;routeFill.rectTransform.anchorMax=new Vector2(p,1);}
+            hint.text=Session.State==DiveState.Playing?(Session.Elapsed<30?"КУРКИ — ОГОНЬ    •    X — ПАУЗА":"X — ПАУЗА"):"";
+            int number=Mathf.CeilToInt(Session.Countdown);
+            if(shownCountdown!=number){shownCountdown=number;countdown.text=number.ToString();}
         }
         void Update()
         {
@@ -104,13 +116,14 @@ namespace DeepSignal.Gameplay
             if(!IsMenuOpen || !Session.HasFocus || !valid){CancelPointer();return;}
             Button target=null;Vector3 point=ray.GetPoint(2.2f);
             var plane=new Plane(menu.transform.forward,menu.transform.position);
-            bool intersects=plane.Raycast(ray,out float distance) && distance<=5;
+            bool intersects=plane.Raycast(ray,out float distance) && distance>0 && distance<=5;
             if(intersects)
             {
                 point=ray.GetPoint(distance);
-                foreach(var b in new[]{ActivePrimary,ActiveSecondary})if(b.gameObject.activeInHierarchy && b.interactable && ((RectTransform)b.transform).rect.Contains(b.transform.InverseTransformPoint(point))){target=b;break;}
+                if(HitButton(ActivePrimary,point))target=ActivePrimary;
+                else if(HitButton(ActiveSecondary,point))target=ActiveSecondary;
             }
-            var data=new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left};
+            var data=PointerData();
             if(target!=hovered)
             {if(hovered)ExecuteEvents.Execute(hovered.gameObject,data,ExecuteEvents.pointerExitHandler);hovered=target;if(hovered)ExecuteEvents.Execute(hovered.gameObject,data,ExecuteEvents.pointerEnterHandler);}
             if(!held && !wasHeld)armed=true;
@@ -129,11 +142,17 @@ namespace DeepSignal.Gameplay
         }
         public void CancelPointer()
         {
-            var data=EventSystem.current?new PointerEventData(EventSystem.current):null;
+            var data=(pressed||hovered)&&EventSystem.current?PointerData():null;
             if(pressed && data!=null)ExecuteEvents.Execute(pressed.gameObject,data,ExecuteEvents.pointerUpHandler);
             if(hovered && data!=null)ExecuteEvents.Execute(hovered.gameObject,data,ExecuteEvents.pointerExitHandler);
             pressed=hovered=null;armed=wasHeld=false;
             if(pointerLine)pointerLine.enabled=false;if(pointerDot)pointerDot.gameObject.SetActive(false);
+        }
+        static bool HitButton(Button b,Vector3 point)=>b && b.gameObject.activeInHierarchy && b.interactable && ((RectTransform)b.transform).rect.Contains(b.transform.InverseTransformPoint(point));
+        PointerEventData PointerData()
+        {
+            if(pointerData==null||pointerSystem!=EventSystem.current){pointerSystem=EventSystem.current;pointerData=new PointerEventData(pointerSystem);}
+            pointerData.Reset();pointerData.button=PointerEventData.InputButton.Left;return pointerData;
         }
         void OnDisable(){CancelPointer();}
     }

@@ -1,0 +1,80 @@
+{
+    "success": true,
+    "label": "baseline",
+    "utc": "2026-10-23T03:12:48.9395593Z",
+    "unity": "6000.0.67f1",
+    "gpu": "NVIDIA GeForce RTX 3070",
+    "cpu": "Intel(R) Core(TM) i5-10600 CPU @ 3.30GHz",
+    "error": "",
+    "limitation": "Editor desktop view. Fixed-pose render snapshots and isolated method measurements; not headset FPS or a player build benchmark.",
+    "metrics": [
+        {
+            "name": "Menu hover, stationary ray",
+            "iterations": 2000,
+            "bytesPerCall": 0.0,
+            "microsecondsPerCall": 36.89865
+        },
+        {
+            "name": "Menu cancel, no hovered button",
+            "iterations": 2000,
+            "bytesPerCall": 0.0,
+            "microsecondsPerCall": 0.3704
+        },
+        {
+            "name": "HUD unchanged",
+            "iterations": 2000,
+            "bytesPerCall": 0.0,
+            "microsecondsPerCall": 2.1711
+        },
+        {
+            "name": "HUD + route advance, 90 Hz",
+            "iterations": 900,
+            "bytesPerCall": 0.0,
+            "microsecondsPerCall": 19.281555555555557
+        },
+        {
+            "name": "Pause hover, stationary ray",
+            "iterations": 2000,
+            "bytesPerCall": 0.0,
+            "microsecondsPerCall": 1.2644
+        },
+        {
+            "name": "Dive pointer cancel, no hovered button",
+            "iterations": 2000,
+            "bytesPerCall": 0.0,
+            "microsecondsPerCall": 0.3592
+        }
+    ],
+    "scenes": [
+        {
+            "name": "MainMenu",
+            "frames": 120,
+            "activeRenderers": 52,
+            "uniqueMeshes": 10,
+            "uniqueMeshVertices": 113555,
+            "lights": 1,
+            "particles": 0,
+            "audioSources": 23,
+            "playerLoopAvailable": true,
+            "playerLoopMedianMs": 1.6489,
+            "playerLoopP95Ms": 1.9935,
+            "medianBatches": 517.0,
+            "medianTriangles": 542919.0
+        },
+        {
+            "name": "Dive, three attackers",
+            "frames": 120,
+            "activeRenderers": 117,
+            "uniqueMeshes": 28,
+            "uniqueMeshVertices": 219370,
+            "lights": 8,
+            "particles": 578,
+            "audioSources": 27,
+            "playerLoopAvailable": true,
+            "playerLoopMedianMs": 2.36,
+            "playerLoopP95Ms": 2.7959,
+            "medianBatches": 741.0,
+            "medianTriangles": 2287772.0
+        }
+    ]
+}

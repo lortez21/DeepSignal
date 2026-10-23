@@ -26,7 +26,7 @@ namespace DeepSignal.Gameplay
 
         public void Initialize(DiveSession owner, int serial)
         {
-            session=owner;Health=kind==EnemyKind.Rammer?30:10;
+            session=owner;Health=kind==EnemyKind.Rammer?50:20;
             side=serial%2==0?-1:1; height=1.2f+(serial%3)*.65f;
             start=new Vector3(side*(4+serial%3),height,31+serial%3*2);
             hold=new Vector3(side*(3.0f+serial%2),height,12);

@@ -183,16 +183,22 @@ namespace DeepSignal.Editor
             session.leftGun.Aim(rammer.AimPoint,1);session.rightGun.Aim(rammer.AimPoint,1);Physics.SyncTransforms();
             Require(Vector3.Angle(session.leftGun.muzzle.forward,rammer.AimPoint-session.leftGun.muzzle.position)<3,"Left muzzle does not follow aim.");
             Require(Vector3.Angle(session.rightGun.muzzle.forward,rammer.AimPoint-session.rightGun.muzzle.position)<3,"Right muzzle does not follow aim.");
-            Require(session.leftGun.TryFire()&&rammer.Health==20,"Left gun did not deal 10 to Rammer.");
-            Require(!session.leftGun.TryFire()&&rammer.Health==20,"Gun bypassed cooldown.");
-            Require(session.rightGun.TryFire()&&rammer.Health==10,"Right gun is not independent or missed.");
-            session.leftGun.Tick(.25f,rammer.AimPoint,false,true);Physics.SyncTransforms();
-            Require(session.leftGun.TryFire()&&rammer.Health==0&&!rammer.hitShape.enabled,"Rammer must die on third hit.");
+            Require(session.leftGun.TryFire()&&rammer.Health==40,"Left gun did not deal 10 to Rammer.");
+            Require(!session.leftGun.TryFire()&&rammer.Health==40,"Gun bypassed cooldown.");
+            Require(session.rightGun.TryFire()&&rammer.Health==30,"Right gun is not independent or missed.");
+            for(int hit=3;hit<=5;hit++)
+            {
+                session.leftGun.Tick(.25f,rammer.AimPoint,false,true);Physics.SyncTransforms();
+                Require(session.leftGun.TryFire()&&rammer.Health==(5-hit)*10,"Rammer hit count incorrect.");
+            }
+            Require(!rammer.hitShape.enabled,"Rammer must die on fifth hit.");
             int score=session.Score;rammer.TakeHit(100);Require(session.Score==score&&score==100,"Duplicate kill score.");
             for(int i=0;i<700;i++)rammer.Tick(.02f);
             Require(session.Hull==100&&!rammer.AttackConsumed,"Dead enemy still attacks.");Object.DestroyImmediate(rammer.gameObject);
             var hunter=Spawn(true,1);session.rightGun.Tick(.25f,hunter.AimPoint,false,true);Physics.SyncTransforms();
-            Require(session.rightGun.TryFire()&&hunter.Health==0&&session.Score==250,"Hunter must die on one shot and give 150.");Object.DestroyImmediate(hunter.gameObject);
+            Require(session.rightGun.TryFire()&&hunter.Health==10,"Hunter must survive first hit.");
+            session.rightGun.Tick(.25f,hunter.AimPoint,false,true);Physics.SyncTransforms();
+            Require(session.rightGun.TryFire()&&hunter.Health==0&&session.Score==250,"Hunter must die on second shot and give 150.");Object.DestroyImmediate(hunter.gameObject);
             foreach(bool fast in new[]{false,true})
             {
                 var e=Spawn(fast,0);int before=session.Hull,impacts=session.HullImpacts;
@@ -210,7 +216,7 @@ namespace DeepSignal.Editor
             session.SendMessage("OnApplicationFocus",false);session.Advance(1);
             Require(session.Elapsed==beforePause&&session.ship.position==beforeShip&&!session.leftGun.TryFire(),"Focus loss did not freeze movement/fire.");
             session.SendMessage("OnApplicationFocus",true);Require(session.IsRunning,"Focus recovery failed.");
-            checks.Add("Both real muzzle rays hit; independent cooldowns; Rammer 3 hits / Hunter 1; kill score once; dead enemies cannot attack; both attack telegraphs and single damage events; fresh trigger release after interruption.");
+            checks.Add("Both real muzzle rays hit; independent cooldowns; Rammer 5 hits / Hunter 2; kill score once; dead enemies cannot attack; both attack telegraphs and single damage events; fresh trigger release after interruption.");
         }
         static void Clearance()
         {
