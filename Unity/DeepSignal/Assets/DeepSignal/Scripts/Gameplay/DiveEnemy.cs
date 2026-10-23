@@ -1,4 +1,5 @@
 using UnityEngine;
+using DeepSignal.Audio;
 
 namespace DeepSignal.Gameplay
 {
@@ -39,6 +40,9 @@ namespace DeepSignal.Gameplay
             string clip=phase==EnemyPhase.Telegraph?"Telegraph":phase==EnemyPhase.Strike?"Attack":phase==EnemyPhase.Defeated?"Defeat":"Swim";
             animator.CrossFadeInFixedTime(clip,.14f);
             warning.enabled=phase==EnemyPhase.Telegraph;
+            if(phase==EnemyPhase.Approach)DiveAudioDirector.Current?.Play(kind==EnemyKind.Rammer?SoundCue.RammerApproach:SoundCue.HunterApproach,transform.position,transform);
+            if(phase==EnemyPhase.Telegraph)DiveAudioDirector.Current?.Play(kind==EnemyKind.Rammer?SoundCue.RammerAttack:SoundCue.HunterAttack,transform.position,transform);
+            if(phase==EnemyPhase.Defeated)DiveAudioDirector.Current?.Play(kind==EnemyKind.Rammer?SoundCue.RammerDeath:SoundCue.HunterDeath,transform.position);
         }
         private void Place(Vector3 local)
         {
@@ -102,6 +106,7 @@ namespace DeepSignal.Gameplay
         public override void TakeHit(int damage)
         {
             if(!CanBeHit || damage<=0 || !session.IsRunning)return;
+            DiveAudioDirector.Current?.Play(kind==EnemyKind.Rammer?SoundCue.RammerHit:SoundCue.HunterHit,transform.position,transform);
             Health=Mathf.Max(0,Health-damage);
             if(Health==0)
             {

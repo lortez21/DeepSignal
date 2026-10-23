@@ -1,0 +1,396 @@
+[
+  {
+    "id": 1,
+    "name": "Engine",
+    "file": "01_Engine.wav",
+    "seconds": 9.6,
+    "gain_db": 1.54,
+    "peak_dbfs": -10.69,
+    "source": "03_Корабль/01_Двигатель_корабля.wav",
+    "source_sha256": "9cf6d443fe000ddaf4aa98f069ab39a084cb981ec9a564b3a15f735c113c85f7",
+    "loop_overlap_seconds": 0.4
+  },
+  {
+    "id": 33,
+    "name": "VoiceThree",
+    "file": "33_VoiceThree.wav",
+    "seconds": 0.6,
+    "gain_db": 12.22,
+    "peak_dbfs": -5.57,
+    "source": "08_Голос/02_Голосовой_отсчёт.mp3",
+    "trim": [
+      0,
+      0.6
+    ],
+    "purpose": "Separate approved spoken number synchronized to countdown"
+  },
+  {
+    "id": 34,
+    "name": "VoiceTwo",
+    "file": "34_VoiceTwo.wav",
+    "seconds": 0.75,
+    "gain_db": 13.3,
+    "peak_dbfs": -3.47,
+    "source": "08_Голос/02_Голосовой_отсчёт.mp3",
+    "trim": [
+      0.89,
+      1.64
+    ],
+    "purpose": "Separate approved spoken number synchronized to countdown"
+  },
+  {
+    "id": 35,
+    "name": "VoiceOne",
+    "file": "35_VoiceOne.wav",
+    "seconds": 0.78,
+    "gain_db": 4.67,
+    "peak_dbfs": -3.0,
+    "source": "08_Голос/02_Голосовой_отсчёт.mp3",
+    "trim": [
+      1.92,
+      2.7
+    ],
+    "purpose": "Separate approved spoken number synchronized to countdown"
+  },
+  {
+    "id": 2,
+    "name": "CountdownOriginal",
+    "file": "02_CountdownOriginal.wav",
+    "seconds": 2.72,
+    "gain_db": 4.67,
+    "peak_dbfs": -3.0,
+    "source": "08_Голос/02_Голосовой_отсчёт.mp3",
+    "source_sha256": "f0cb7db7aa881a3daa44dd5a6a5bbdd277904482c43e1fc4c80e651be0d997e0",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 3,
+    "name": "MenuMusic",
+    "file": "03_MenuMusic.wav",
+    "seconds": 88.5,
+    "gain_db": -2.63,
+    "peak_dbfs": -3.0,
+    "source": "01_Музыка/03_Музыка_главного_меню.wav",
+    "source_sha256": "7f5a2fb23f1077b476c71fc3f23a93ff0489bce0a7cee722efddaf30d076ad1c",
+    "loop_overlap_seconds": 1.5
+  },
+  {
+    "id": 4,
+    "name": "CombatMusic",
+    "file": "04_CombatMusic.wav",
+    "seconds": 88.5,
+    "gain_db": -6.47,
+    "peak_dbfs": -7.66,
+    "source": "01_Музыка/04_Боевая_музыка.wav",
+    "source_sha256": "6a40b425ee79323752438c609f32231e20734c06e98e9fd224b0c4b947ee5983",
+    "loop_overlap_seconds": 1.5
+  },
+  {
+    "id": 5,
+    "name": "Ocean",
+    "file": "05_Ocean.wav",
+    "seconds": 9.5,
+    "gain_db": 19.12,
+    "peak_dbfs": -8.56,
+    "source": "02_Атмосфера/05_Океан_главное_меню.wav",
+    "source_sha256": "923408aa639d16a88d6557fcf1db881e409beba09fdfda1fc4436a71a5b39f02",
+    "loop_overlap_seconds": 0.5
+  },
+  {
+    "id": 6,
+    "name": "Underwater",
+    "file": "06_Underwater.wav",
+    "seconds": 9.5,
+    "gain_db": 4.88,
+    "peak_dbfs": -3.0,
+    "source": "02_Атмосфера/06_Подводная_атмосфера.wav",
+    "source_sha256": "4675770d946ce0a0d4ff71365f4bd5cec780ce189089193cc571d21ef3131417",
+    "loop_overlap_seconds": 0.5
+  },
+  {
+    "id": 7,
+    "name": "Current",
+    "file": "07_Current.wav",
+    "seconds": 6.08,
+    "gain_db": 1.09,
+    "peak_dbfs": -8.36,
+    "source": "02_Атмосфера/07_Подводное_течение.wav",
+    "source_sha256": "fb5b70eaaa819a7860ee2ce9566e5eaf2da1fdbbd9e5ba24f88965c95007bbe2",
+    "loop_overlap_seconds": 0.4
+  },
+  {
+    "id": 8,
+    "name": "Maneuver",
+    "file": "08_Maneuver.wav",
+    "seconds": 3.08,
+    "gain_db": 9.36,
+    "peak_dbfs": -8.2,
+    "source": "03_Корабль/08_Манёвр_корабля.wav",
+    "source_sha256": "ff8fe9e2b7e2cb234fd9c9a0380edc9ed0c469da322491ad9a5b16c73716e0f6",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 9,
+    "name": "HullCreak",
+    "file": "09_HullCreak.wav",
+    "seconds": 3.08,
+    "gain_db": 0.41,
+    "peak_dbfs": -3.0,
+    "source": "03_Корабль/09_Скрип_корпуса.wav",
+    "source_sha256": "2ca420aed58726c63132735a567fb1ce0969f89b621c47dc961b701cad5acc8d",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 10,
+    "name": "Gunshot",
+    "file": "10_Gunshot.wav",
+    "seconds": 1.0,
+    "gain_db": -2.73,
+    "peak_dbfs": -5.0,
+    "source": "04_Оружие_и_попадания/10_Выстрел_пушки.wav",
+    "source_sha256": "0c3fd1b7de3f834fee981b09768a21dac05380650dc31d77dde655ffbc1c1c26",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 11,
+    "name": "TurretServo",
+    "file": "11_TurretServo.wav",
+    "seconds": 1.85,
+    "gain_db": 12.37,
+    "peak_dbfs": -10.94,
+    "source": "03_Корабль/11_Привод_наведения_пушек.wav",
+    "source_sha256": "0f96b6227eb5c233fe298fc7b676a5c9bb6b906a6c257120e74c45f2c5a0915a",
+    "loop_overlap_seconds": 0.15
+  },
+  {
+    "id": 12,
+    "name": "RammerApproach",
+    "file": "12_RammerApproach.wav",
+    "seconds": 3.08,
+    "gain_db": -5.1,
+    "peak_dbfs": -3.0,
+    "source": "05_Существа/Таранщик/12_Таранщик_приближение.wav",
+    "source_sha256": "50f0c90c676d7ba472ce001fd4863a9c1ab23943238eda3db79596237a1bd88d",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 13,
+    "name": "RammerAttack",
+    "file": "13_RammerAttack.wav",
+    "seconds": 2.0,
+    "gain_db": -4.72,
+    "peak_dbfs": -3.0,
+    "source": "05_Существа/Таранщик/13_Таранщик_атака.wav",
+    "source_sha256": "3719559a7d20c07c5425053aaad59b5fdf116f42f3f4741aa683adbe2cbb01da",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 14,
+    "name": "RammerHit",
+    "file": "14_RammerHit.wav",
+    "seconds": 1.0,
+    "gain_db": -4.68,
+    "peak_dbfs": -3.0,
+    "source": "05_Существа/Таранщик/14_Таранщик_попадание.wav",
+    "source_sha256": "1e310081e37f2c43037c00b8c92fe5c456fde7a1f7893d7de207c1436ea3aa6d",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 15,
+    "name": "RammerDeath",
+    "file": "15_RammerDeath.wav",
+    "seconds": 3.08,
+    "gain_db": -5.07,
+    "peak_dbfs": -3.0,
+    "source": "05_Существа/Таранщик/15_Таранщик_гибель.wav",
+    "source_sha256": "2330209e405448a4abaa26e38cf6f3f255fb5a532bb5856ddd630bb5e448d3cc",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 16,
+    "name": "HunterApproach",
+    "file": "16_HunterApproach.wav",
+    "seconds": 3.08,
+    "gain_db": 6.67,
+    "peak_dbfs": -3.93,
+    "source": "05_Существа/Охотник/16_Охотник_приближение.wav",
+    "source_sha256": "c20b039ff8d4c88b7808c22904d3cfccc59c5e1338cbb7d44720ab9145e88d98",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 17,
+    "name": "HunterAttack",
+    "file": "17_HunterAttack.wav",
+    "seconds": 2.0,
+    "gain_db": -7.36,
+    "peak_dbfs": -5.76,
+    "source": "05_Существа/Охотник/17_Охотник_атака.wav",
+    "source_sha256": "5efcb1f222070551096b975ed10f50da03bc20343951abd6967788520f772b51",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 18,
+    "name": "HunterHit",
+    "file": "18_HunterHit.wav",
+    "seconds": 1.0,
+    "gain_db": -5.87,
+    "peak_dbfs": -3.0,
+    "source": "05_Существа/Охотник/18_Охотник_попадание.wav",
+    "source_sha256": "b01cc48df38509f37e2dbd3de3f0bc66b6985489d5502cec72f834de6efaf3c7",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 19,
+    "name": "HunterDeath",
+    "file": "19_HunterDeath.wav",
+    "seconds": 3.0,
+    "gain_db": -2.94,
+    "peak_dbfs": -3.0,
+    "source": "05_Существа/Охотник/19_Охотник_гибель.wav",
+    "source_sha256": "1de18421b9f794d6df1986bc8bb1b6e29b2ee57a03792fc0c6ec3bb23f292a40",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 20,
+    "name": "OrganicImpact",
+    "file": "20_OrganicImpact.wav",
+    "seconds": 1.0,
+    "gain_db": -4.62,
+    "peak_dbfs": -3.0,
+    "source": "04_Оружие_и_попадания/20_Попадание_по_существу.wav",
+    "source_sha256": "80d5b2f5b710a697d5a16fe674a494d7401096867e33ef3eaca846dbe00090ea",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 21,
+    "name": "ArmorImpact",
+    "file": "21_ArmorImpact.wav",
+    "seconds": 1.0,
+    "gain_db": -4.46,
+    "peak_dbfs": -3.0,
+    "source": "04_Оружие_и_попадания/21_Попадание_по_броне.wav",
+    "source_sha256": "8f4056f15b508ce5a7717ab0285fb9f2d57347cf9888477aa4b040281085f984",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 22,
+    "name": "HullImpact",
+    "file": "22_HullImpact.wav",
+    "seconds": 2.48,
+    "gain_db": -2.06,
+    "peak_dbfs": -3.0,
+    "source": "03_Корабль/22_Удар_по_корпусу.wav",
+    "source_sha256": "c01cf1ee3e92256d8bf1cbcb54fddfb31f7dbd066874087a715b45be3c1477d2",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 23,
+    "name": "HullLow",
+    "file": "23_HullLow.wav",
+    "seconds": 2.0,
+    "gain_db": 7.43,
+    "peak_dbfs": -3.0,
+    "source": "06_Предупреждения/23_Низкая_прочность_корпуса.wav",
+    "source_sha256": "255832b84e831e50e5492d70d28baa0ce238c60c6ce1c2b0f11ca9539cd2a646",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 24,
+    "name": "HullCritical",
+    "file": "24_HullCritical.wav",
+    "seconds": 2.0,
+    "gain_db": -3.11,
+    "peak_dbfs": -3.0,
+    "source": "06_Предупреждения/24_Критическая_прочность_корпуса.wav",
+    "source_sha256": "a5583235ab536705e63b5ef58a0630eedbc3eadfe867cfb868cff2405efef781",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 25,
+    "name": "UIHover",
+    "file": "25_UIHover.wav",
+    "seconds": 0.4865,
+    "gain_db": 15.06,
+    "peak_dbfs": -3.0,
+    "source": "07_Интерфейс/25_Кнопка_наведение.wav",
+    "source_sha256": "81bf45278bb8f5ee98ecf95404f765a46d78bb11871183fe90e904575ae39d22",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 26,
+    "name": "UIClick",
+    "file": "26_UIClick.wav",
+    "seconds": 0.6065,
+    "gain_db": -0.6,
+    "peak_dbfs": -3.0,
+    "source": "07_Интерфейс/26_Кнопка_нажатие.wav",
+    "source_sha256": "df0f271a9f0d1d6a7db653812315d60af0b32ddabb8301f8c303991fcdd5c89d",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 27,
+    "name": "UIBack",
+    "file": "27_UIBack.wav",
+    "seconds": 0.6065,
+    "gain_db": 6.19,
+    "peak_dbfs": -9.08,
+    "source": "07_Интерфейс/27_Кнопка_назад.wav",
+    "source_sha256": "408a1f08dd7b901a04036f24c50938457f9bdc9222f8e53216d0b39c0b7ee877",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 28,
+    "name": "DiveStart",
+    "file": "28_DiveStart.wav",
+    "seconds": 1.48,
+    "gain_db": -8.01,
+    "peak_dbfs": -6.11,
+    "source": "07_Интерфейс/28_Начало_заплыва.wav",
+    "source_sha256": "6c1b16643b920bf4e662e5bc559a28b0a46d343f880ed91c4ea8067d2f764b06",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 29,
+    "name": "Pause",
+    "file": "29_Pause.wav",
+    "seconds": 0.8065,
+    "gain_db": -1.6,
+    "peak_dbfs": -3.78,
+    "source": "07_Интерфейс/29_Пауза.wav",
+    "source_sha256": "3b86c6a6c1d366decd67fcb9f44fe2ede80c79fc7b29412f89401a4e948f57ad",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 30,
+    "name": "Resume",
+    "file": "30_Resume.wav",
+    "seconds": 0.8065,
+    "gain_db": -0.75,
+    "peak_dbfs": -7.01,
+    "source": "07_Интерфейс/30_Продолжить_заплыв.wav",
+    "source_sha256": "4fd3db3946cf36a8f98293694808075b7e5c0d3f90a7fec499969aac9354ab6c",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 31,
+    "name": "Victory",
+    "file": "31_Victory.wav",
+    "seconds": 4.0,
+    "gain_db": 0.48,
+    "peak_dbfs": -3.0,
+    "source": "09_Результат/31_Победа.wav",
+    "source_sha256": "9a2eca37bbe364ece944422733aad34eda143fe257ab74716be6a7936b8a5d00",
+    "loop_overlap_seconds": 0
+  },
+  {
+    "id": 32,
+    "name": "Defeat",
+    "file": "32_Defeat.wav",
+    "seconds": 4.0,
+    "gain_db": -1.06,
+    "peak_dbfs": -3.66,
+    "source": "09_Результат/32_Поражение.wav",
+    "source_sha256": "72a7b1aea1e063d387c70034bc8146d5052071da09166f86444b16b01de63648",
+    "loop_overlap_seconds": 0
+  }
+]

@@ -1,4 +1,5 @@
 using System.Collections;
+using DeepSignal.Audio;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -34,7 +35,7 @@ namespace DeepSignal.Gameplay
         IEnumerator Load(string scene,bool begin)
         {
             if(!Application.CanStreamedLevelBeLoaded(scene)){Debug.LogError("Scene is missing from Build Settings: "+scene);yield break;}
-            Busy=true;if(pointer){pointer.Cancel();pointer.enabled=false;}
+            Busy=true;DiveAudioDirector.Current?.BeginTransition();if(pointer){pointer.Cancel();pointer.enabled=false;}
             if(session){if(session.State==DiveState.Playing||session.State==DiveState.Countdown)session.TogglePause();session.ui.CancelPointer();session.ui.enabled=false;}
             yield return Fade(0,1,.4f);entering=true;diveRequested=begin;
             yield return SceneManager.LoadSceneAsync(scene,LoadSceneMode.Single);

@@ -29,6 +29,7 @@ namespace DeepSignal.Gameplay
         public ParticleSystem silt;
         public DiveInterface ui;
         public event Action<float> SimulationAdvanced;
+        public event Action<int> CountdownChanged;
         public event Action<DiveState> StateTransition;
         public event Action AttemptReset;
         public event Action<int,Vector3> HullDamaged;
@@ -111,7 +112,10 @@ namespace DeepSignal.Gameplay
             if(!Initialized || dt<=0)return;
             if(ui && State==DiveState.Countdown && focused)
             {
+                int oldNumber=Mathf.CeilToInt(Countdown);
                 Countdown=Mathf.Max(0,Countdown-dt);
+                int number=Mathf.CeilToInt(Countdown);
+                if(number!=oldNumber && number>0)CountdownChanged?.Invoke(number);
                 if(Countdown<=.0001f)SetState(DiveState.Playing);
                 RefreshHUD();return;
             }
@@ -217,6 +221,7 @@ namespace DeepSignal.Gameplay
             leftGun.StopEffects();rightGun.StopEffects();
             if(ui)ui.StateChanged();
             StateTransition?.Invoke(state);
+            if(state==DiveState.Countdown)CountdownChanged?.Invoke(Mathf.CeilToInt(Countdown));
         }
         private void ResetAttempt()
         {

@@ -1,0 +1,6 @@
+{
+    "success": true,
+    "detail": "35 clips and five mixer buses; menu music/ocean; independent music/effects zero and restore; hover/click/back callbacks.\nReal scene start; three separate voice clips synchronized to digits; independent turret hit sounds and spatial source; pause/resume; focus loss silence and manual recovery; 27 bounded sources.\nHull impacts, two warning thresholds; defeat and retry; complete 480-second route/32 spawns to victory; twelve additional retries without source growth; platform preview stays disabled.\nReturn to MainMenu: one scene-owned director, one listener, 23 menu sources, no previous combat voices.",
+    "utc": "2026-10-23T01:03:58.1115647Z",
+    "errors": []
+}

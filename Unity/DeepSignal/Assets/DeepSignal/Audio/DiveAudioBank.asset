@@ -1,0 +1,196 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05d685a539c0c994f90224c53b523c27, type: 3}
+  m_Name: DiveAudioBank
+  m_EditorClassIdentifier: 
+  entries:
+  - cue: 1
+    clip: {fileID: 8300000, guid: d14a1ecd37dadcd43b3b166d1d3f075b, type: 3}
+    bus: 1
+    gain: 0.3
+    spatial: 0
+  - cue: 2
+    clip: {fileID: 8300000, guid: 07c81cc35bf2d9d49b2ee2781c042cc7, type: 3}
+    bus: 4
+    gain: 0.55
+    spatial: 0
+  - cue: 3
+    clip: {fileID: 8300000, guid: 3a2595c9c7a758d40b6220feb2000c5b, type: 3}
+    bus: 0
+    gain: 0.4
+    spatial: 0
+  - cue: 4
+    clip: {fileID: 8300000, guid: 9c4890b98235e3f4cb7bf827cacef269, type: 3}
+    bus: 0
+    gain: 0.4
+    spatial: 0
+  - cue: 5
+    clip: {fileID: 8300000, guid: 8457da1b94d4afb41a6b1ffb67b48727, type: 3}
+    bus: 1
+    gain: 0.24
+    spatial: 0
+  - cue: 6
+    clip: {fileID: 8300000, guid: 904640fbc4130664eb870fa30f8c14c1, type: 3}
+    bus: 1
+    gain: 0.24
+    spatial: 0
+  - cue: 7
+    clip: {fileID: 8300000, guid: 6652e84c6616d3841abe6819b7fac936, type: 3}
+    bus: 1
+    gain: 0.26
+    spatial: 0
+  - cue: 8
+    clip: {fileID: 8300000, guid: 7133bdf5f28abae4193c1d3e8be84fbc, type: 3}
+    bus: 1
+    gain: 0.55
+    spatial: 1
+  - cue: 9
+    clip: {fileID: 8300000, guid: c67b8e044e8462043b5f23dbae8587be, type: 3}
+    bus: 1
+    gain: 0.55
+    spatial: 1
+  - cue: 10
+    clip: {fileID: 8300000, guid: 9f86faf321fc1994fbe2b475ca742475, type: 3}
+    bus: 2
+    gain: 0.42
+    spatial: 1
+  - cue: 11
+    clip: {fileID: 8300000, guid: 291c49ec44f3b904e8523662bf09f109, type: 3}
+    bus: 1
+    gain: 0.15
+    spatial: 1
+  - cue: 12
+    clip: {fileID: 8300000, guid: 046ad8a27c838b84ea6c985dc10a228e, type: 3}
+    bus: 2
+    gain: 0.55
+    spatial: 1
+  - cue: 13
+    clip: {fileID: 8300000, guid: b25ea2ce6b54c344aa8eb13cd0c6e626, type: 3}
+    bus: 2
+    gain: 0.55
+    spatial: 1
+  - cue: 14
+    clip: {fileID: 8300000, guid: a8edd01c49b7af84399e2110bd02746a, type: 3}
+    bus: 2
+    gain: 0.25
+    spatial: 1
+  - cue: 15
+    clip: {fileID: 8300000, guid: 30e9ca04e9a548142a041aae88441b72, type: 3}
+    bus: 2
+    gain: 0.55
+    spatial: 1
+  - cue: 16
+    clip: {fileID: 8300000, guid: 195b5fdbaf2d7bc499fcb23a59759490, type: 3}
+    bus: 2
+    gain: 0.55
+    spatial: 1
+  - cue: 17
+    clip: {fileID: 8300000, guid: b67e4c749075e6846b7b37733cd597d3, type: 3}
+    bus: 2
+    gain: 0.55
+    spatial: 1
+  - cue: 18
+    clip: {fileID: 8300000, guid: c956cb091da1f9f42942860531642bfc, type: 3}
+    bus: 2
+    gain: 0.25
+    spatial: 1
+  - cue: 19
+    clip: {fileID: 8300000, guid: 1795304fd80afd8458a47e5fb018a432, type: 3}
+    bus: 2
+    gain: 0.55
+    spatial: 1
+  - cue: 20
+    clip: {fileID: 8300000, guid: c10bbd0e922b8f8478d9833c24ed761f, type: 3}
+    bus: 2
+    gain: 0.22
+    spatial: 1
+  - cue: 21
+    clip: {fileID: 8300000, guid: 8521cc02b767d1b4cbd9e9d9d2d6a4d8, type: 3}
+    bus: 2
+    gain: 0.22
+    spatial: 1
+  - cue: 22
+    clip: {fileID: 8300000, guid: 426007d43bc0aed4a86680c2ad0b5f57, type: 3}
+    bus: 2
+    gain: 0.55
+    spatial: 1
+  - cue: 23
+    clip: {fileID: 8300000, guid: ee3ad3f0928aa6c42a55091945b60e21, type: 3}
+    bus: 3
+    gain: 0.55
+    spatial: 0
+  - cue: 24
+    clip: {fileID: 8300000, guid: 3ba5add94604738439096b69adc2ee55, type: 3}
+    bus: 3
+    gain: 0.55
+    spatial: 0
+  - cue: 25
+    clip: {fileID: 8300000, guid: 4968cf3081713cc45ba9199a6dbfb98b, type: 3}
+    bus: 3
+    gain: 0.2
+    spatial: 0
+  - cue: 26
+    clip: {fileID: 8300000, guid: db3b1f463a0593a45a31a8f83092ce07, type: 3}
+    bus: 3
+    gain: 0.32
+    spatial: 0
+  - cue: 27
+    clip: {fileID: 8300000, guid: 7b9faa54b34b4c64583221b19dfd1820, type: 3}
+    bus: 3
+    gain: 0.32
+    spatial: 0
+  - cue: 28
+    clip: {fileID: 8300000, guid: b4f5bf6df99284443991abc7d12b48c9, type: 3}
+    bus: 3
+    gain: 0.55
+    spatial: 0
+  - cue: 29
+    clip: {fileID: 8300000, guid: 159ae52a9d4f67f4f846d9419d719f99, type: 3}
+    bus: 3
+    gain: 0.55
+    spatial: 0
+  - cue: 30
+    clip: {fileID: 8300000, guid: 12e86066b06a17747ad09c07bf6b2432, type: 3}
+    bus: 3
+    gain: 0.55
+    spatial: 0
+  - cue: 31
+    clip: {fileID: 8300000, guid: 027296e9f6dd1ba4bbf289e2e3f96a91, type: 3}
+    bus: 3
+    gain: 0.55
+    spatial: 0
+  - cue: 32
+    clip: {fileID: 8300000, guid: 793af9567b3cbf54dafde6b82640b210, type: 3}
+    bus: 3
+    gain: 0.55
+    spatial: 0
+  - cue: 33
+    clip: {fileID: 8300000, guid: ac413952f1df4994397e5a50e4ecacd7, type: 3}
+    bus: 4
+    gain: 0.85
+    spatial: 0
+  - cue: 34
+    clip: {fileID: 8300000, guid: bcc50c25711f4d84cb1ab021bf046810, type: 3}
+    bus: 4
+    gain: 0.85
+    spatial: 0
+  - cue: 35
+    clip: {fileID: 8300000, guid: 1a69791d8117044408c72131e55407f8, type: 3}
+    bus: 4
+    gain: 0.85
+    spatial: 0
+  mixer: {fileID: 24100000, guid: 178602c6899a79d4d8589e046d437b7c, type: 2}
+  music: {fileID: 3494392277756509245, guid: 178602c6899a79d4d8589e046d437b7c, type: 2}
+  atmosphere: {fileID: -6930533731459141215, guid: 178602c6899a79d4d8589e046d437b7c, type: 2}
+  combat: {fileID: 5694406307664190723, guid: 178602c6899a79d4d8589e046d437b7c, type: 2}
+  ui: {fileID: 85925960932309758, guid: 178602c6899a79d4d8589e046d437b7c, type: 2}
+  voice: {fileID: 6769290246127821948, guid: 178602c6899a79d4d8589e046d437b7c, type: 2}

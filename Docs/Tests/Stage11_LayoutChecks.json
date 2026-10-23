@@ -1,0 +1,42 @@
+{
+  "widthChecks": [
+    {
+      "overflow": [],
+      "scroll": 305,
+      "view": "menu",
+      "width": 305
+    },
+    {
+      "overflow": [],
+      "scroll": 305,
+      "view": "settings",
+      "width": 305
+    },
+    {
+      "overflow": [],
+      "scroll": 305,
+      "view": "pause",
+      "width": 305
+    },
+    {
+      "overflow": [],
+      "scroll": 305,
+      "view": "victory",
+      "width": 305
+    },
+    {
+      "overflow": [],
+      "scroll": 320,
+      "view": "defeat",
+      "width": 320
+    },
+    {
+      "overflow": [],
+      "scroll": 305,
+      "view": "hud",
+      "width": 305
+    }
+  ],
+  "consoleErrors": [],
+  "scope": "Browser mockups, not Unity Canvas"
+}

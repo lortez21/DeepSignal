@@ -1,4 +1,5 @@
 using UnityEngine;
+using DeepSignal.Audio;
 
 namespace DeepSignal.Gameplay
 {
@@ -9,6 +10,7 @@ namespace DeepSignal.Gameplay
         public Transform reticle,impact,flash;
         public DiveWeaponEffects waterEffects;
         public int Shots { get; private set; }
+        public float AimActivity { get; private set; }
         public int Hits { get; private set; }
         public bool EffectsVisible => tracer.enabled || flash.gameObject.activeSelf || impact.gameObject.activeSelf || (waterEffects && waterEffects.Visible);
         private Quaternion yawRest,pitchRest;
@@ -51,7 +53,9 @@ namespace DeepSignal.Gameplay
             Vector3 local=session.ship.InverseTransformDirection(point-yawPivot.position);
             float desiredYaw=Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-48,48);
             float desiredPitch=Mathf.Clamp(-Mathf.Atan2(local.y,new Vector2(local.x,local.z).magnitude)*Mathf.Rad2Deg,-30,28);
+            float oldYaw=yaw,oldPitch=pitch;
             yaw=Mathf.MoveTowardsAngle(yaw,desiredYaw,dt*125);pitch=Mathf.MoveTowardsAngle(pitch,desiredPitch,dt*100);
+            AimActivity=Mathf.Clamp01((Mathf.Abs(Mathf.DeltaAngle(oldYaw,yaw))+Mathf.Abs(Mathf.DeltaAngle(oldPitch,pitch)))/Mathf.Max(.001f,dt)/55f);
             yawPivot.localRotation=yawRest;pitchPivot.localRotation=pitchRest;
             yawPivot.Rotate(session.ship.up,yaw,Space.World);
             pitchPivot.Rotate(session.ship.TransformDirection(Quaternion.Euler(0,yaw,0)*Vector3.right),pitch,Space.World);
@@ -60,6 +64,7 @@ namespace DeepSignal.Gameplay
         {
             if(!session.IsRunning || cooldown>.0001f)return false;
             cooldown=.25f;Shots++;recoilValue=1;effectTime=.075f;
+            DiveAudioDirector.Current?.Play(SoundCue.Gunshot,muzzle.position,muzzle);
             Vector3 end=muzzle.position+muzzle.forward*45;
             Vector3 normal=-muzzle.forward;bool organic=false,hasHit=false;
             if(Physics.SphereCast(muzzle.position,.055f,muzzle.forward,out var hit,45,~0,QueryTriggerInteraction.Ignore))
@@ -68,6 +73,7 @@ namespace DeepSignal.Gameplay
                 var target=hit.collider.GetComponentInParent<CombatTarget>();
                 normal=hit.normal;hasHit=true;organic=target is DiveEnemy;
                 if(target && target.CanBeHit){target.TakeHit(10);Hits++;session.ConfirmHit();}
+                DiveAudioDirector.Current?.Play(organic?SoundCue.OrganicImpact:SoundCue.ArmorImpact,hit.point);
                 impact.position=hit.point;impact.gameObject.SetActive(true);
             }
             tracer.SetPosition(0,muzzle.position);tracer.SetPosition(1,end);tracer.enabled=true;
@@ -77,7 +83,7 @@ namespace DeepSignal.Gameplay
         }
         public void StopEffects()
         {
-            armed=false;
+            armed=false;AimActivity=0;
             if(waterEffects)waterEffects.Clear();
             if(tracer)tracer.enabled=false;
             if(flash)flash.gameObject.SetActive(false);

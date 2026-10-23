@@ -9,14 +9,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 10.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -12.230663,
-    "rms_dbfs": -25.470387
+    "rms_dbfs": -25.470387,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 2,
@@ -28,11 +29,12 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 2.77,
     "decode_ok": true,
     "peak_dbfs": -7.743644,
-    "rms_dbfs": -32.468928
+    "rms_dbfs": -32.468928,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 3,
@@ -44,14 +46,15 @@
     "service": "ElevenMusic",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 90.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -0.366545,
-    "rms_dbfs": -19.356186
+    "rms_dbfs": -19.356186,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 4,
@@ -63,14 +66,15 @@
     "service": "ElevenMusic",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 90.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -1.189921,
-    "rms_dbfs": -14.566173
+    "rms_dbfs": -14.566173,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 5,
@@ -82,14 +86,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 10.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -27.67636,
-    "rms_dbfs": -43.09818
+    "rms_dbfs": -43.09818,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 6,
@@ -101,14 +106,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 10.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -7.883448,
-    "rms_dbfs": -29.393225
+    "rms_dbfs": -29.393225,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 7,
@@ -120,14 +126,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 6.48,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -9.449352,
-    "rms_dbfs": -25.141695
+    "rms_dbfs": -25.141695,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 8,
@@ -139,14 +146,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 3.08,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -11.425992,
-    "rms_dbfs": -31.277279
+    "rms_dbfs": -31.277279,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 9,
@@ -158,14 +166,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 3.08,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -4.904477,
-    "rms_dbfs": -26.705989
+    "rms_dbfs": -26.705989,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 10,
@@ -177,14 +186,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 1.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -5.03128,
-    "rms_dbfs": -19.243068
+    "rms_dbfs": -19.243068,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 11,
@@ -196,14 +206,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 2.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -24.362279,
-    "rms_dbfs": -37.858741
+    "rms_dbfs": -37.858741,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 12,
@@ -215,14 +226,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 3.08,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -0.690781,
-    "rms_dbfs": -17.853732
+    "rms_dbfs": -17.853732,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 13,
@@ -234,14 +246,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 2.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -0.970788,
-    "rms_dbfs": -17.331246
+    "rms_dbfs": -17.331246,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 14,
@@ -253,14 +266,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 1.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -1.208789,
-    "rms_dbfs": -19.583636
+    "rms_dbfs": -19.583636,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 15,
@@ -272,14 +286,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 3.08,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -0.838118,
-    "rms_dbfs": -21.410676
+    "rms_dbfs": -21.410676,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 16,
@@ -291,14 +306,15 @@
     "service": "ElevenLabs",
     "history": null,
     "generation": {},
-    "status": "Выбран и скачан пользователем",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 3.08,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -13.445324,
-    "rms_dbfs": -28.678317
+    "rms_dbfs": -28.678317,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 17,
@@ -317,14 +333,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 2.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -0.755892,
-    "rms_dbfs": -13.948069
+    "rms_dbfs": -13.948069,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 18,
@@ -343,14 +360,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 1.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -0.049979,
-    "rms_dbfs": -17.936555
+    "rms_dbfs": -17.936555,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 19,
@@ -369,14 +387,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 3.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -3.02785,
-    "rms_dbfs": -21.294346
+    "rms_dbfs": -21.294346,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 20,
@@ -395,14 +414,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 1.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -1.16018,
-    "rms_dbfs": -18.254122
+    "rms_dbfs": -18.254122,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 21,
@@ -421,14 +441,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 1.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -0.667277,
-    "rms_dbfs": -19.231932
+    "rms_dbfs": -19.231932,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 22,
@@ -447,14 +468,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 2.48,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -3.639788,
-    "rms_dbfs": -22.024994
+    "rms_dbfs": -22.024994,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 23,
@@ -473,14 +495,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 2.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -13.349881,
-    "rms_dbfs": -31.206417
+    "rms_dbfs": -31.206417,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 24,
@@ -499,14 +522,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 2.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -2.733873,
-    "rms_dbfs": -21.211879
+    "rms_dbfs": -21.211879,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 25,
@@ -525,14 +549,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 0.486,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -20.631285,
-    "rms_dbfs": -44.482601
+    "rms_dbfs": -44.482601,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 26,
@@ -551,14 +576,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 0.607,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -5.230832,
-    "rms_dbfs": -21.551149
+    "rms_dbfs": -21.551149,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 27,
@@ -577,14 +603,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 0.607,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -17.137059,
-    "rms_dbfs": -28.030935
+    "rms_dbfs": -28.030935,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 28,
@@ -603,14 +630,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 1.48,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -1.06347,
-    "rms_dbfs": -13.760519
+    "rms_dbfs": -13.760519,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 29,
@@ -629,14 +657,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 0.806,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -2.830642,
-    "rms_dbfs": -18.655434
+    "rms_dbfs": -18.655434,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 30,
@@ -655,14 +684,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 0.806,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -9.037563,
-    "rms_dbfs": -21.195684
+    "rms_dbfs": -21.195684,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 31,
@@ -681,14 +711,15 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 4.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -0.744332,
-    "rms_dbfs": -18.69204
+    "rms_dbfs": -18.69204,
+    "approved_date": "2026-10-23"
   },
   {
     "id": 32,
@@ -707,13 +738,14 @@
       "prompt_influence": 0.3,
       "loop": false
     },
-    "status": "Сгенерирован и скачан; ожидает оценки пользователя",
+    "status": "Одобрен пользователем 23.10.2026; подключён в Unity",
     "seconds": 4.0,
     "sample_rate": 48000,
     "channels": 2,
     "sample_width": 2,
     "decode_ok": true,
     "peak_dbfs": -0.905524,
-    "rms_dbfs": -18.309234
+    "rms_dbfs": -18.309234,
+    "approved_date": "2026-10-23"
   }
 ]

@@ -25786,6 +25786,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9033784218649346711, guid: a5f9ea9f173144e4a90e53cdf745a2c1, type: 3}
   m_PrefabInstance: {fileID: 839044524}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &845575295
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 845575297}
+  - component: {fileID: 845575296}
+  m_Layer: 0
+  m_Name: Audio - approved Stage 10
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &845575296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 845575295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fa51ed835253d843af6db4785a74a31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bank: {fileID: 11400000, guid: cfc6cd0f7ac3c764f81fa154b2bc3c46, type: 2}
+  session: {fileID: 1002937251}
+  gateway: {fileID: 1615166322}
+--- !u!4 &845575297
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 845575295}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &846154091
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -64492,7 +64539,13 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5111883027073215868, guid: fd1237b140a731148a64f6a04f40b7e3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 204385981}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6395622363561882809, guid: fd1237b140a731148a64f6a04f40b7e3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4978747297215653995}
+    - targetCorrespondingSourceObject: {fileID: 5948862310533765924, guid: fd1237b140a731148a64f6a04f40b7e3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4978747297215653994}
   m_SourcePrefab: {fileID: 100100000, guid: fd1237b140a731148a64f6a04f40b7e3, type: 3}
 --- !u!114 &4978747297215653989 stripped
 MonoBehaviour:
@@ -64515,6 +64568,42 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5111883027073215868, guid: fd1237b140a731148a64f6a04f40b7e3, type: 3}
   m_PrefabInstance: {fileID: 4978747297215653988}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &4978747297215653992 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5948862310533765924, guid: fd1237b140a731148a64f6a04f40b7e3, type: 3}
+  m_PrefabInstance: {fileID: 4978747297215653988}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &4978747297215653993 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6395622363561882809, guid: fd1237b140a731148a64f6a04f40b7e3, type: 3}
+  m_PrefabInstance: {fileID: 4978747297215653988}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4978747297215653994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4978747297215653992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce1b17db87027774fb5152dc5c056c93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  back: 1
+--- !u!114 &4978747297215653995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4978747297215653993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce1b17db87027774fb5152dc5c056c93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  back: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -64544,3 +64633,4 @@ SceneRoots:
   - {fileID: 1872800718}
   - {fileID: 1370258256}
   - {fileID: 1615166323}
+  - {fileID: 845575297}
