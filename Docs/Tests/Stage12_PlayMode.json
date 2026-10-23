@@ -1,0 +1,6 @@
+{
+    "success": true,
+    "detail": "English Home/Settings labels; ray release and tracking-loss guards; all volume buttons, 0/100 limits, live segmented bars, saved values and mixer; hover/click/back audio.\nStart/fade/countdown; live pause values; no HUD/result overlap; route and weapons frozen; new Resume ray, countdown and release-before-fire; tracking/focus recovery stays paused; motion remains disabled.\nActual Update/input: Escape opens white pause; X closes it and resumes through countdown.\nFull 480s route / 32 spawns; approved Russian victory/defeat panels preserved; both result retries reset state; new pause Main Menu button starts scene transition.\nReturn to Home/Settings remains usable; one audio director/listener; Exit button invoked Editor stop path (standalone Application.Quit remains for the build test).",
+    "utc": "2026-10-23T02:55:30.6203291Z",
+    "errors": []
+}

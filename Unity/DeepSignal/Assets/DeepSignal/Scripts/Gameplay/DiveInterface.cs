@@ -17,6 +17,9 @@ namespace DeepSignal.Gameplay
         public Text primaryLabel,secondaryLabel,emblem,countdown;
         public GameObject statistics,scoreGroup,menuContent,countdownGroup;
         public Button primary,secondary;
+        public DivePausePanel pausePanel;
+        public Button ActivePrimary => Session && Session.State==DiveState.Paused && pausePanel ? pausePanel.resume : primary;
+        public Button ActiveSecondary => Session && Session.State==DiveState.Paused && pausePanel ? pausePanel.mainMenu : secondary;
         public DivePlate menuPlate;
         public LineRenderer pointerLine;
         public Transform pointerDot;
@@ -29,13 +32,18 @@ namespace DeepSignal.Gameplay
         public void Initialize(DiveSession session)
         {
             Session=session;fire=session.controls.FindAction("Bench/RightFire",true);tracked=session.controls.FindAction("Tracking/RightTracked",true);
-            primary.onClick.AddListener(Primary);secondary.onClick.AddListener(()=>{if(sceneGateway)sceneGateway.LoadMenu();else Session.ReturnToPreparation();});
+            primary.onClick.AddListener(Primary);secondary.onClick.AddListener(ReturnToMenu);
+            if(pausePanel){pausePanel.resume.onClick.AddListener(Primary);pausePanel.mainMenu.onClick.AddListener(ReturnToMenu);}
         }
+        void ReturnToMenu(){if(sceneGateway)sceneGateway.LoadMenu();else Session.ReturnToPreparation();}
         void Primary(){if(Session.State==DiveState.Paused)Session.Resume();else Session.BeginAttempt();}
         public void StateChanged()
         {
             CancelPointer();bool open=IsMenuOpen;
-            menuContent.SetActive(open);countdownGroup.SetActive(Session.State==DiveState.Countdown);
+            bool customPause=Session.State==DiveState.Paused && pausePanel;
+            menuContent.SetActive(open && !customPause);
+            if(pausePanel){pausePanel.gameObject.SetActive(customPause);if(customPause)pausePanel.Refresh(Session);}
+            countdownGroup.SetActive(Session.State==DiveState.Countdown);
             hud.gameObject.SetActive(!open);
             if(open || Session.State==DiveState.Countdown)
             {
@@ -100,7 +108,7 @@ namespace DeepSignal.Gameplay
             if(intersects)
             {
                 point=ray.GetPoint(distance);
-                foreach(var b in new[]{primary,secondary})if(b.gameObject.activeInHierarchy && b.interactable && ((RectTransform)b.transform).rect.Contains(b.transform.InverseTransformPoint(point))){target=b;break;}
+                foreach(var b in new[]{ActivePrimary,ActiveSecondary})if(b.gameObject.activeInHierarchy && b.interactable && ((RectTransform)b.transform).rect.Contains(b.transform.InverseTransformPoint(point))){target=b;break;}
             }
             var data=new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left};
             if(target!=hovered)
