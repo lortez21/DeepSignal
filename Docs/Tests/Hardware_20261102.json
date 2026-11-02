@@ -1,0 +1,16 @@
+{
+    "success": true,
+    "detail": "Software checks passed; no physical devices used.",
+    "utc": "2026-11-02T15:08:01.6514283Z",
+    "checks": [
+        "SDK 2.8.2 native Windows DLL loads. bHaptics Player installed here: False. Application/key and all five events, deployment v1, embedded locally.",
+        "Tactile routing: default-off, throttling, DK2/DK3, hands/feet/visor, bounded pulses, disarm and pause passed.",
+        "FutuRIFT vendor encoder -> isolated UDP loopback -> 33-byte frame/CRC/values verified; queued sends blocked after stop. No COM/6065/physical platform used.",
+        "Prepared FutuRift adapter: rejects unconfirmed profile; no auto-start; real loopback packets obey mapping/clamp/slew; disarm, stale-data watchdog and NaN rejection passed. Synthetic profile only, no installation certification.",
+        "MainMenu: one persistent service, disarmed, recording output only.",
+        "Actual chair game binding against owned loopback: load != arm; route emits packets; pause/focus loss/defeat/scene detach stop stream; resume and retry never auto-arm.",
+        "Actual game bindings: both turrets, damage, 480-second route, pause, focus loss, resume countdown, victory, defeat and retry passed.",
+        "Return to MainMenu: no active cues; service not duplicated."
+    ],
+    "errors": []
+}

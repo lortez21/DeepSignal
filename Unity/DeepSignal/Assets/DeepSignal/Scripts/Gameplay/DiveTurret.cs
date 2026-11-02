@@ -5,6 +5,7 @@ namespace DeepSignal.Gameplay
 {
     public sealed class DiveTurret : MonoBehaviour
     {
+        public event System.Action Fired;
         public Transform yawPivot,pitchPivot,recoil,muzzle;
         public LineRenderer tracer;
         public Transform reticle,impact,flash;
@@ -64,6 +65,7 @@ namespace DeepSignal.Gameplay
         {
             if(!session.IsRunning || cooldown>.0001f)return false;
             cooldown=.25f;Shots++;recoilValue=1;effectTime=.075f;
+            Fired?.Invoke();
             DiveAudioDirector.Current?.Play(SoundCue.Gunshot,muzzle.position,muzzle);
             Vector3 end=muzzle.position+muzzle.forward*45;
             Vector3 normal=-muzzle.forward;bool organic=false,hasHit=false;

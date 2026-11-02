@@ -1,0 +1,9 @@
+{
+  "buildCreated": false,
+  "physicalDevicesTested": false,
+  "visualCheck": "Operator panel visible; text and buttons within bounds",
+  "inputSystemPanelCheck": "Service=True; Keyboard=True; Before=False; After=True; Status=Install bHaptics Player on this PC",
+  "utc": "2026-11-02T15:19:11.1809567Z",
+  "headsetTested": false,
+  "nativeStartupWithoutPlayer": "No error; output disabled; instruction shown"
+}

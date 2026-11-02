@@ -41,6 +41,12 @@ Desktop.ini
 *.pfx
 *.p12
 *.keystore
+# Per-machine SDK credentials: included locally when building, never committed.
+/Unity/DeepSignal/Assets/DeepSignal/Resources/LocalHardwareCredentials.json
+/Unity/DeepSignal/Assets/DeepSignal/Resources/LocalHardwareCredentials.json.meta
+/Unity/DeepSignal/Assets/Bhaptics/SDK2/Resources/BhapticsSettings.asset
+/Unity/DeepSignal/Assets/Bhaptics/SDK2/Resources/BhapticsSettings.asset.meta
+/Unity/DeepSignal/DeepSignal.futurift.json
 
 # Rebuildable art-review intermediate files; final blends and previews are versioned.
 /Captures/ArtReview_v02/

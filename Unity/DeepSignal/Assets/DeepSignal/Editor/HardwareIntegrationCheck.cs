@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading;
+using Bhaptics.SDK2;
+using DeepSignal.Gameplay;
+using DeepSignal.Hardware;
+using DeepSignal.Motion;
+using FutuRIFT;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object=UnityEngine.Object;
+
+namespace DeepSignal.Editor
+{
+    [InitializeOnLoad]
+    public static class HardwareIntegrationCheck
+    {
+        const string Request="Library/DeepSignal.HardwareCheck.request";
+        const string Active="Library/DeepSignal.HardwareTest.active";
+        static bool running,oldBackground;
+        static double deadline;
+        static int phase;
+        static readonly List<string> checks=new();
+        static readonly List<string> errors=new();
+        static HardwareIntegrationCheck(){EditorApplication.update+=Poll;}
+        static void Poll()
+        {
+            try
+            {
+                if(File.Exists(Request) && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling && !EditorApplication.isUpdating)
+                {
+                    Need(!SceneManager.GetActiveScene().isDirty,"Current scene has unsaved changes");
+                    File.WriteAllText(Active,"No native haptics and no chair output during automated tests");
+                    EditorSceneManager.OpenScene(MainMenuSetup.MenuPath);EditorApplication.EnterPlaymode();return;
+                }
+                if(!running && File.Exists(Request) && EditorApplication.isPlaying)
+                {
+                    File.Delete(Request);running=true;phase=0;checks.Clear();errors.Clear();
+                    Application.logMessageReceived+=Log;
+                    oldBackground=Application.runInBackground;Application.runInBackground=true;
+                    deadline=EditorApplication.timeSinceStartup+100;
+                    CheckConfiguration();CheckRouter();CheckLoopback();CheckGuardedTransport();
+                    var h=DiveHardware.Current;
+                    Need(h && h.Recording!=null && !h.Haptics.Armed,"No automatic native output");
+                    Need(!h.Chair.Armed && !h.Chair.Configured && !h.Chair.Arm(),"No chair output without verified profile");
+                    Need(Object.FindObjectsByType<DiveHardware>(FindObjectsSortMode.None).Length==1,"Exactly one service");
+                    checks.Add("MainMenu: one persistent service, disarmed, recording output only.");
+                    SceneManager.LoadScene("Dive");phase=1;
+                }
+                if(!running || !EditorApplication.isPlaying)return;
+                if(EditorApplication.timeSinceStartup>deadline)throw new Exception("Hardware test timeout");
+                if(phase==1)
+                {
+                    var s=Object.FindFirstObjectByType<DiveSession>();if(!s || !s.Initialized)return;
+                    s.ManualSimulation=true;s.SendMessage("OnApplicationFocus",true);
+                    var h=DiveHardware.Current;var r=h.Recording;
+                    Need(!h.Haptics.Armed,"Scene change did not arm output");
+                    h.Haptics.GloveMotors=6;h.Haptics.Arm(true);s.BeginAttempt();
+                    Need(!h.Haptics.Playing,"Countdown has no tactile effects");
+                    s.Advance(3);Need(h.Haptics.Playing,"Playing transition bound");
+                    Need(s.leftGun.TryFire() && s.rightGun.TryFire(),"Both real turrets fire");
+                    Need(r.Events.Contains("weapon_left") && r.Events.Contains("weapon_right"),"Both turret events reach router");
+                    s.DamageHull(1,s.ship.position+s.ship.right);Need(r.Events.Contains("hull_impact"),"Hull event bound");
+                    CheckChairBindings(s,h.Chair);
+                    int n=r.Events.Count,stop=r.Stops;s.TogglePause();s.Advance(.1f);s.leftGun.TryFire();
+                    Need(r.Events.Count==n && r.Stops>stop && !h.Haptics.Playing,"Pause stops and suppresses cues");
+                    s.Resume();s.Advance(3);s.SendMessage("OnApplicationFocus",false);
+                    Need(s.State==DiveState.Paused && !h.Haptics.Playing,"Focus loss stops cues");
+                    s.SendMessage("OnApplicationFocus",true);s.Resume();s.Advance(3);
+                    while(s.IsRunning)
+                    {foreach(var enemy in s.Enemies.ToArray())if(enemy.IsAttacker)enemy.TakeHit(1000);s.Advance(.1f);}
+                    Need(s.State==DiveState.Victory && !h.Haptics.Playing,"Victory stops cues");
+                    Need(r.Events.Contains("engine_pulse") && r.Events.Contains("current_wave"),"480-second route exercises ambience and current cues");
+                    s.BeginAttempt();s.Advance(3);s.DamageHull(100);
+                    Need(s.State==DiveState.Defeat && !h.Haptics.Playing,"Defeat stops cues");
+                    s.BeginAttempt();s.Advance(3);s.ReturnToPreparation();
+                    Need(!h.Haptics.Playing && h.Haptics.CueCount==0,"Retry/preparation clears tactile schedule");
+                    checks.Add("Actual game bindings: both turrets, damage, 480-second route, pause, focus loss, resume countdown, victory, defeat and retry passed.");
+                    SceneManager.LoadScene("MainMenu");phase=2;
+                }
+                else if(phase==2)
+                {
+                    Need(!DiveHardware.Current.Haptics.Playing,"Return to menu stops cues");
+                    Need(Object.FindObjectsByType<DiveHardware>(FindObjectsSortMode.None).Length==1,"No duplicate across scene changes");
+                    checks.Add("Return to MainMenu: no active cues; service not duplicated.");
+                    Need(errors.Count==0,"Unity logged errors during hardware check");Finish(true,"Software checks passed; no physical devices used.");
+                }
+            }
+            catch(Exception e){if(!running){running=true;checks.Clear();errors.Clear();}Finish(false,e.Message);}
+        }
+        static void CheckConfiguration()
+        {
+            var settings=BhapticsSettings.Instance;
+            Need(settings.AppId=="6ae898d54d27f53602ce5a0e" && settings.ApiKey.Length>0,"Configured application/key");
+            Need(settings.LastDeployVersion==1 && settings.DefaultDeploy.Contains("weapon_left"),"Offline deploy embedded");
+            string[] required={"weapon_left","weapon_right","hull_impact","engine_pulse","current_wave"};
+            Need(settings.EventData!=null && required.All(id=>settings.EventData.Any(e=>e.key==id)),"All five published events embedded");
+            var importer=(PluginImporter)AssetImporter.GetAtPath("Assets/Bhaptics/SDK2/Scripts/Core/Plugins/x86_64/bhaptics_library.dll");
+            Need(importer!=null && importer.GetCompatibleWithPlatform(BuildTarget.StandaloneWindows64),"Windows x64 native library enabled");
+            bool installed=bhaptics_library.isPlayerInstalled(); // Read only; does not launch Player or emit haptics.
+            checks.Add("SDK 2.8.2 native Windows DLL loads. bHaptics Player installed here: "+installed+". Application/key and all five events, deployment v1, embedded locally.");
+        }
+        static void CheckRouter()
+        {
+            var output=new RecordingHapticOutput();var router=new HapticRouter(output);router.SetPlaying(true);
+            router.Fire(true);router.Advance(.1f,205);Need(output.Events.Count==0,"Disarmed router silent");
+            router.Arm(true);router.GloveMotors=6;router.Fire(true);router.Fire(true);router.Fire(false);
+            Need(output.Events.Count==2,"Per-gun rate limit");
+            Need(output.Pulses.Any(p=>p.position==HapticPosition.GloveL && p.motors.Length==6),"DK2 mapping");
+            router.GloveMotors=8;router.Advance(.25f,205);router.Fire(true);
+            Need(output.Pulses.Any(p=>p.position==HapticPosition.GloveL && p.motors.Length==8),"DK3 mapping");
+            router.Impact(90);
+            Need(output.Pulses.Any(p=>p.position==HapticPosition.Head && p.motors.Length==4),"Visor mapping");
+            Need(output.Pulses.Any(p=>p.position==HapticPosition.HandL && p.motors.Length==3),"Hands mapping");
+            Need(output.Pulses.Any(p=>p.position==HapticPosition.FootR && p.motors.Length==3),"Feet mapping");
+            Need(output.Pulses.All(p=>p.motors.All(v=>v>=0 && v<=100) && p.duration<=250),"Bounded finite pulses");
+            int n=output.Events.Count;router.Arm(false);router.Advance(.25f,205);router.Fire(false);router.Impact(0);
+            Need(output.Events.Count==n,"Disarm/dropout suppresses new output");
+            router.Arm(true);router.SetPlaying(false);router.Fire(false);Need(output.Events.Count==n,"Paused router silent");
+            checks.Add("Tactile routing: default-off, throttling, DK2/DK3, hands/feet/visor, bounded pulses, disarm and pause passed.");
+        }
+        static void CheckLoopback()
+        {
+            // A receiver created here owns a random loopback port. Never contacts 6065, COM or a chair bridge.
+            using var receiver=new UdpClient(new IPEndPoint(IPAddress.Loopback,0));receiver.Client.ReceiveTimeout=1500;
+            using var sender=new TestSender((IPEndPoint)receiver.Client.LocalEndPoint);
+            var controller=new FutuRIFTController(sender){Pitch=1.25f,Roll=-.75f};
+            sender.Connect();controller.Start();
+            try
+            {
+                IPEndPoint from=null;byte[] packet=receiver.Receive(ref from);
+                Need(MemoryPacketSink.TryDecode(packet,out var sample,out var error),"Vendor packet CRC: "+error);
+                Need(Math.Abs(sample.Pitch-1.25f)<.0001f && Math.Abs(sample.Roll+.75f)<.0001f,"Loopback axes preserved");
+                sender.Disconnect();controller.Stop();int count=sender.Count;Thread.Sleep(230);
+                Need(sender.Count==count,"Queued timer callbacks cannot send after disconnect");
+                checks.Add("FutuRIFT vendor encoder -> isolated UDP loopback -> 33-byte frame/CRC/values verified; queued sends blocked after stop. No COM/6065/physical platform used.");
+            }
+            finally{sender.Disconnect();controller.Stop();}
+        }
+        static void CheckGuardedTransport()
+        {
+            Need(!new FutuRiftProfile().Validate(out _),"Empty physical profile must be rejected");
+            using var receiver=new UdpClient(new IPEndPoint(IPAddress.Loopback,0));receiver.Client.ReceiveTimeout=1500;
+            var profile=new FutuRiftProfile
+            {
+                installation="ISOLATED SOFTWARE TEST",documentation="No chair / owned loopback receiver",calibration="Synthetic test values",
+                manufacturerLimitsConfirmed=true,axisMappingConfirmed=true,calibrationConfirmed=true,
+                stopStreamBehaviorConfirmed=true,bridgeTimeoutAndComLossConfirmed=true,independentEmergencyStopConfirmed=true,
+                host="127.0.0.1",port=((IPEndPoint)receiver.Client.LocalEndPoint).Port,units="degrees",stopPolicy="stop-stream",
+                pitchSign=1,rollSign=-1,minPitch=-2,maxPitch=2,minRoll=-2,maxRoll=2,maxDegreesPerSecond=5
+            };
+            Need(profile.Validate(out _),"Synthetic loopback profile valid");
+            using var output=new FutuRiftOutput(profile);
+            Need(!output.IsRunning && output.Packets==0,"Constructing transport does not start output");
+            output.Begin();output.Submit(new MotionCommand(1000,1000),.1f);
+            IPEndPoint from=null;byte[] bytes=receiver.Receive(ref from);
+            Need(MemoryPacketSink.TryDecode(bytes,out var sample,out _) && Math.Abs(sample.Pitch-.5f)<.001f && Math.Abs(sample.Roll+.5f)<.001f,"Mapping, clamp and slew applied to actual UDP packet");
+            output.End();long count=output.Packets;Thread.Sleep(220);Need(count==output.Packets,"Disarm blocks queued actual transport sends");
+            output.Begin();Thread.Sleep(750);Need(!output.IsRunning && output.Fault.Contains("fresh"),"Independent timer watchdog stops stale output");
+            output.Begin();bool rejected=false;try{output.Submit(new MotionCommand(float.NaN,0),.1f);}catch(ArgumentException){rejected=true;}
+            Need(rejected && !output.IsRunning,"Non-finite samples stop actual transport");
+            checks.Add("Prepared FutuRift adapter: rejects unconfirmed profile; no auto-start; real loopback packets obey mapping/clamp/slew; disarm, stale-data watchdog and NaN rejection passed. Synthetic profile only, no installation certification.");
+        }
+        static void CheckChairBindings(DiveSession session,DiveChair chair)
+        {
+            using var receiver=new UdpClient(new IPEndPoint(IPAddress.Loopback,0));receiver.Client.ReceiveTimeout=1500;
+            var p=new FutuRiftProfile
+            {
+                installation="OWNED LOOPBACK RECEIVER",documentation="Automated test, no chair",calibration="Synthetic",
+                manufacturerLimitsConfirmed=true,axisMappingConfirmed=true,calibrationConfirmed=true,
+                stopStreamBehaviorConfirmed=true,bridgeTimeoutAndComLossConfirmed=true,independentEmergencyStopConfirmed=true,
+                port=((IPEndPoint)receiver.Client.LocalEndPoint).Port,units="degrees",stopPolicy="stop-stream",
+                pitchSign=1,rollSign=1,minPitch=-2,maxPitch=2,minRoll=-2,maxRoll=2,maxDegreesPerSecond=5
+            };
+            string path="Library/DeepSignalHardware/loopback.test.json";File.WriteAllText(path,JsonUtility.ToJson(p));
+            Need(chair.LoadProfile(path)&&!chair.Armed,"Profile loading does not arm chair");
+            Need(chair.Arm(),"Explicit arm in running game");session.Advance(.1f);
+            IPEndPoint from=null;receiver.Receive(ref from);long count=chair.Packets;
+            session.TogglePause();Need(!chair.Armed,"Actual pause disarms stream");Thread.Sleep(160);Need(chair.Packets==count,"No packets after game pause");
+            session.Resume();session.Advance(3);Need(!chair.Armed,"Resume cannot auto-arm chair");
+            Need(chair.Arm(),"Explicit re-arm");session.SendMessage("OnApplicationFocus",false);Need(!chair.Armed,"Focus loss disarms stream");
+            session.SendMessage("OnApplicationFocus",true);session.Resume();session.Advance(3);
+            Need(chair.Arm(),"Explicit re-arm before finish test");session.DamageHull(100);Need(!chair.Armed,"Defeat disarms stream");
+            session.BeginAttempt();session.Advance(3);Need(!chair.Armed,"Retry does not auto-arm");
+            Need(chair.Arm(),"Explicit re-arm before menu test");chair.Bind(null);Need(!chair.Armed,"Scene detach disarms stream");chair.Bind(session);
+            checks.Add("Actual chair game binding against owned loopback: load != arm; route emits packets; pause/focus loss/defeat/scene detach stop stream; resume and retry never auto-arm.");
+        }
+        sealed class TestSender:ISender,IDisposable
+        {
+            readonly UdpClient udp=new();readonly IPEndPoint endpoint;readonly object gate=new();
+            public bool IsConnected{get;private set;}public int Count{get;private set;}
+            public TestSender(IPEndPoint endpoint){this.endpoint=endpoint;}
+            public void Connect(){lock(gate)IsConnected=true;}
+            public void Disconnect(){lock(gate)IsConnected=false;}
+            public void Send(byte[] bytes){lock(gate){if(!IsConnected)return;udp.Send(bytes,bytes.Length,endpoint);Count++;}}
+            public void Dispose(){Disconnect();udp.Dispose();}
+        }
+        static void Need(bool condition,string reason){if(!condition)throw new Exception(reason);}
+        static void Log(string message,string trace,LogType type){if(type==LogType.Error || type==LogType.Exception || type==LogType.Assert)errors.Add(message);}
+        static void Finish(bool success,string detail)
+        {
+            running=false;Application.logMessageReceived-=Log;Application.runInBackground=oldBackground;
+            if(File.Exists(Request))File.Delete(Request);if(File.Exists(Active))File.Delete(Active);
+            Directory.CreateDirectory("../../Docs/Tests");
+            File.WriteAllText("../../Docs/Tests/Hardware_20261102.json",JsonUtility.ToJson(new Report{success=success,detail=detail,utc=DateTime.UtcNow.ToString("O"),checks=checks.ToArray(),errors=errors.ToArray()},true));
+            if(EditorApplication.isPlaying)EditorApplication.ExitPlaymode();
+        }
+        [Serializable]class Report{public bool success;public string detail,utc;public string[] checks,errors;}
+    }
+}
