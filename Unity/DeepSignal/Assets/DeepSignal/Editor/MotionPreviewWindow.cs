@@ -19,7 +19,7 @@ namespace DeepSignal.Editor
             EditorGUILayout.LabelField(p.Reason,EditorStyles.wordWrappedLabel);
             EditorGUILayout.LabelField("Событие",p.Cue);
             EditorGUILayout.LabelField("Pitch / Roll",$"{p.Current.Pitch:F2}° / {p.Current.Roll:F2}°");
-            EditorGUILayout.LabelField("Пределы просмотра","Pitch ±4°, Roll ±3°; до 5°/с");
+            EditorGUILayout.LabelField("Игровые пределы",$"Pitch ±{MotionCueLimits.Pitch}°, Roll ±{MotionCueLimits.Roll}°; до {MotionCueLimits.DegreesPerSecond}°/с");
             using(new EditorGUILayout.HorizontalScope())
             {
                 using(new EditorGUI.DisabledScope(p.EnabledByOperator || p.State==PreviewState.Fault))if(GUILayout.Button("Включить просмотр"))p.EnablePreview();
@@ -35,8 +35,9 @@ namespace DeepSignal.Editor
             for(int i=first+1;i<rows.Count;i++)
             {
                 float x0=r.x+(i-first-1)/199f*r.width,x1=r.x+(i-first)/199f*r.width;
-                Handles.color=Color.cyan;Handles.DrawLine(new Vector3(x0,r.center.y-rows[i-1].limited.Pitch*r.height/9),new Vector3(x1,r.center.y-rows[i].limited.Pitch*r.height/9));
-                Handles.color=new Color(1,.65f,.25f);Handles.DrawLine(new Vector3(x0,r.center.y-rows[i-1].limited.Roll*r.height/9),new Vector3(x1,r.center.y-rows[i].limited.Roll*r.height/9));
+                float scale=r.height/(2*(Mathf.Max(MotionCueLimits.Pitch,MotionCueLimits.Roll)+1));
+                Handles.color=Color.cyan;Handles.DrawLine(new Vector3(x0,r.center.y-rows[i-1].limited.Pitch*scale),new Vector3(x1,r.center.y-rows[i].limited.Pitch*scale));
+                Handles.color=new Color(1,.65f,.25f);Handles.DrawLine(new Vector3(x0,r.center.y-rows[i-1].limited.Roll*scale),new Vector3(x1,r.center.y-rows[i].limited.Roll*scale));
             }
             Handles.EndGUI();EditorGUILayout.LabelField($"Образцов: {rows.Count}; отклонено: {p.RejectedSamples}");
             EditorGUILayout.HelpBox("Включайте после Start. При повторе и завершении просмотр выключается. Пауза удерживает образец только здесь. Поведение настоящего кресла будет определено по его инструкции.",MessageType.None);

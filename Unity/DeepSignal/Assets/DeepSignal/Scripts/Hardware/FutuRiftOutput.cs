@@ -7,69 +7,40 @@ using FutuRIFT;
 
 namespace DeepSignal.Hardware
 {
-    [Serializable]
-    public sealed class FutuRiftProfile
-    {
-        public string installation="", documentation="", calibration="";
-        public bool manufacturerLimitsConfirmed, axisMappingConfirmed, calibrationConfirmed;
-        // This transport only implements stopping the stream. The installation must explicitly support it.
-        public bool stopStreamBehaviorConfirmed, bridgeTimeoutAndComLossConfirmed, independentEmergencyStopConfirmed;
-        public string units="", stopPolicy="";
-        public string host="127.0.0.1";
-        public int port=6065;
-        public float pitchSign,rollSign,restPitch,restRoll,minPitch,maxPitch,minRoll,maxRoll,maxDegreesPerSecond;
-        public bool Validate(out string reason)
-        {
-            reason="Installation profile is incomplete; motion remains disabled.";
-            if(string.IsNullOrWhiteSpace(installation)||string.IsNullOrWhiteSpace(documentation)||string.IsNullOrWhiteSpace(calibration))
-            {reason="Missing installation name, documentation or calibration reference";return false;}
-            if(!manufacturerLimitsConfirmed||!axisMappingConfirmed||!calibrationConfirmed||!stopStreamBehaviorConfirmed||!bridgeTimeoutAndComLossConfirmed||!independentEmergencyStopConfirmed)
-            {reason="Operator confirmation missing for limits, axes, calibration, stream/COM loss or emergency stop";return false;}
-            if(units!="degrees"||stopPolicy!="stop-stream")
-            {reason="This adapter requires documented degrees and stop-stream behavior";return false;}
-            if(!IPAddress.TryParse(host,out var ip)||!IPAddress.IsLoopback(ip)||ip.AddressFamily!=AddressFamily.InterNetwork||port<1024||port>65535)return false;
-            float[] values={pitchSign,rollSign,restPitch,restRoll,minPitch,maxPitch,minRoll,maxRoll,maxDegreesPerSecond};
-            foreach(float f in values)if(!float.IsFinite(f))return false;
-            if(Math.Abs(pitchSign)!=1||Math.Abs(rollSign)!=1||maxDegreesPerSecond<=0)
-            {reason="Set verified pitch/roll signs (+1/-1) and a positive slew limit";return false;}
-            // Encoder bounds are an additional software ceiling, not a manufacturer's safety rating.
-            if(minPitch< -15||maxPitch>21||minRoll< -18||maxRoll>18||minPitch>=maxPitch||minRoll>=maxRoll)return false;
-            if(restPitch<minPitch||restPitch>maxPitch||restRoll<minRoll||restRoll>maxRoll)return false;
-            reason="Profile accepted; physical suitability still depends on the operator's verified installation data.";return true;
-        }
-    }
-
-    // Uses the supplied vendor encoder. No device discovery or COM access occurs here.
+    // Endpoint and output signs follow the supplied working CapsuleController reference.
+    // The standard RTU-TVP plugin encodes frames; the external application owns COM setup.
+    // These are game cue ceilings, not a calibration or manufacturer safety rating.
     public sealed class FutuRiftOutput : IMotionOutput, IDisposable
     {
-        readonly FutuRiftProfile profile;
+        public const int DefaultPort=50505;
+        public const float PitchLimit=MotionCueLimits.Pitch,RollLimit=MotionCueLimits.Roll,DegreesPerSecond=MotionCueLimits.DegreesPerSecond;
         readonly GuardedSender sender;
         readonly FutuRIFTController controller;
         public bool IsRunning=>sender.IsConnected;
         public long Packets=>sender.Packets;
         public string Fault=>sender.Fault;
+        public int Port{get;}
         public MotionCommand Current{get;private set;}
-        public FutuRiftOutput(FutuRiftProfile profile):this(profile,false){}
-        FutuRiftOutput(FutuRiftProfile profile,bool isolatedEditorEmulator)
+        public FutuRiftOutput():this(DefaultPort){}
+        FutuRiftOutput(int port)
         {
-            if(!isolatedEditorEmulator && (profile==null||!profile.Validate(out _)))throw new ArgumentException("A documented, calibrated installation profile is required");
-            // Snapshot config so a UI/file edit cannot change limits during a run.
-            this.profile=UnityEngine.JsonUtility.FromJson<FutuRiftProfile>(UnityEngine.JsonUtility.ToJson(profile));
-            sender=new GuardedSender(new IPEndPoint(IPAddress.Parse(profile.host),profile.port));
+            if(port<1024||port>65535)throw new ArgumentOutOfRangeException(nameof(port));
+            Port=port;
+            sender=new GuardedSender(new IPEndPoint(IPAddress.Loopback,port));
             controller=new FutuRIFTController(sender);
         }
 #if UNITY_EDITOR
-        // Editor-only path for the separately verified NO_SERIAL emulator copy. Never included in a player.
-        public static FutuRiftOutput CreateIsolatedEmulator()
+        // Caller must own the receiver or use the separately verified NO_SERIAL emulator.
+        public static FutuRiftOutput CreateIsolatedReceiver(int port)
         {
-            return new FutuRiftOutput(new FutuRiftProfile{host="127.0.0.1",port=6066,
-                pitchSign=1,rollSign=1,minPitch=-5,maxPitch=5,minRoll=-6,maxRoll=6,maxDegreesPerSecond=5},true);
+            if(port==DefaultPort||port==6065)throw new ArgumentException("Editor test must not target production or stock example ports");
+            return new FutuRiftOutput(port);
         }
 #endif
         public void Begin()
         {
             if(IsRunning)return;
-            Current=new MotionCommand(profile.restPitch,profile.restRoll);
+            // Retain the last command rather than introducing an extra step to zero on resume.
             controller.Pitch=Current.Pitch;controller.Roll=Current.Roll;
             sender.Connect();controller.Start();
         }
@@ -78,17 +49,19 @@ namespace DeepSignal.Hardware
         {
             if(!IsRunning)return;
             if(!command.IsFinite||!float.IsFinite(dt)||dt<=0||dt>.25f){End();throw new ArgumentException("Invalid or stale game sample");}
-            float targetPitch=Math.Clamp(profile.restPitch+command.Pitch*profile.pitchSign,profile.minPitch,profile.maxPitch);
-            float targetRoll=Math.Clamp(profile.restRoll+command.Roll*profile.rollSign,profile.minRoll,profile.maxRoll);
-            float step=profile.maxDegreesPerSecond*dt;
+            // Match CapsuleController: invert both visible vessel axes before the vendor encoder.
+            // Do not modify the bridge or apply an additional inversion elsewhere.
+            float targetPitch=-Math.Clamp(command.Pitch,-PitchLimit,PitchLimit);
+            float targetRoll=-Math.Clamp(command.Roll,-RollLimit,RollLimit);
+            float step=DegreesPerSecond*dt;
             Current=new MotionCommand(Move(Current.Pitch,targetPitch,step),Move(Current.Roll,targetRoll,step));
             controller.Pitch=Current.Pitch;controller.Roll=Current.Roll;sender.FreshSample();
         }
         static float Move(float current,float target,float max)=>current+Math.Clamp(target-current,-max,max);
         public void End()
         {
-            // The confirmed profile explicitly delegates the resulting stop behavior to the installation.
-            // This does not send a made-up neutral angle and is not a hardware emergency stop.
+            // Matches plugin Stop: cease packets, no invented park command.
+            // The controller application determines the resulting physical behaviour.
             sender.Disconnect();controller.Stop();
         }
         public void Dispose(){End();sender.Dispose();}

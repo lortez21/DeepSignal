@@ -1,0 +1,9 @@
+{
+    "success": true,
+    "utc": "2026-11-09T19:40:41.5429325Z",
+    "detail": "Emulator review reached victory; physical output disabled in emulator copy",
+    "checks": [
+        "Complete 480-second game route delivered to isolated emulator on UDP 6066; terminal state disarmed output. Review ran at 4x virtual time."
+    ],
+    "errors": []
+}

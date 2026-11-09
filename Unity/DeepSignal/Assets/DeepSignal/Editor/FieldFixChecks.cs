@@ -32,7 +32,7 @@ namespace DeepSignal.Editor
         static float maxTurn,maxSpeed,maxPitch,maxRoll;
         static float botReaction;
         static bool oldBackground;
-        static string Folder=>Path.GetFullPath("../../Captures/FieldFix_20261109");
+        static string Folder=>Path.GetFullPath("../../Captures/MotionRevision_20261109");
         static FieldFixChecks(){EditorApplication.update+=Poll;}
         static void Poll()
         {
@@ -41,7 +41,11 @@ namespace DeepSignal.Editor
                 if(EditorApplication.isCompiling || EditorApplication.isUpdating)return;
                 if(File.Exists(Request))
                 {
-                    string command=File.ReadAllText(Request).Trim();
+                    string command;
+                    // An external editor command may still be closing its file on Windows.
+                    // Retry the read next update instead of reporting a game/emulator failure.
+                    try{command=File.ReadAllText(Request).Trim();}
+                    catch(IOException){return;}
                     if(!EditorApplication.isPlayingOrWillChangePlaymode)
                     {
                         if(command=="setup"){File.Delete(Request);Setup();return;}
@@ -58,7 +62,7 @@ namespace DeepSignal.Editor
                         if(command=="pause" && session)
                         {File.Delete(Request);session.TogglePause();WriteLive();return;}
                         if(command=="resume" && session)
-                        {File.Delete(Request);session.Resume();DiveHardware.Current.Chair.Prepare();return;}
+                        {File.Delete(Request);session.Resume();return;}
                         if(mode==null)
                         {
                             if(command!="menu-preview" && command!="controller-preview")
@@ -75,8 +79,7 @@ namespace DeepSignal.Editor
                             else if(command=="emulator")
                             {
                                 DiveHardware.Current.Chair.UseIsolatedEmulator();
-                                Need(DiveHardware.Current.Chair.Prepare(),"Prepare isolated emulator");
-                                Begin();Need(DiveHardware.Current.Chair.Armed,"Countdown starts prepared emulator output");
+                                Begin();Need(DiveHardware.Current.Chair.Armed,"Start works without profile or operator panel");
                                 nextFrame=EditorApplication.timeSinceStartup;until=nextFrame+900;
                             }
                             else throw new Exception("Unknown field check mode");
@@ -197,8 +200,28 @@ namespace DeepSignal.Editor
                 maxPitch=Mathf.Max(maxPitch,Mathf.Abs(cue.Pitch));maxRoll=Mathf.Max(maxRoll,Mathf.Abs(cue.Roll));
             }
             Need(problems.Count==0,"Route overlaps: "+string.Join(", ",problems));
-            Need(maxTurn<15&&maxSpeed<4,"Unexpected route angular/speed peak");
-            checks.Add($"961 route clearance samples passed. Virtual route peak {maxTurn:F2} deg/s and {maxSpeed:F2} m/s. Requested cues pitch {maxPitch:F2}, roll {maxRoll:F2} degrees before per-installation limiting.");
+            Need(maxTurn<15&&maxSpeed<4,$"Unexpected route peak: angular {maxTurn:F2} deg/s, speed {maxSpeed:F2} m/s");
+            checks.Add($"961 route clearance samples passed. Virtual route peak {maxTurn:F2} deg/s and {maxSpeed:F2} m/s. Requested cues pitch {maxPitch:F2}, roll {maxRoll:F2} degrees before game limiting.");
+            var limiter=new PreviewLimiter();float minP=0,maxP=0,minR=0,maxR=0,maxSlew=0,activeSeconds=0;
+            MotionCommand previous=default;
+            Directory.CreateDirectory("../../Docs/Tests");
+            using(var csv=new StreamWriter("../../Docs/Tests/MotionRevision_20261109_route.csv"))
+            {
+                csv.WriteLine("time_s,x,y,z,pitch_deg,roll_deg");
+                for(int frame=0;frame<=9600;frame++)
+                {
+                    float t=frame*.05f;var desired=DiveCueMap.Evaluate(t,10,0,out _);
+                    Need(limiter.TryStep(desired,.05f,out var c),"Route sample accepted");
+                    minP=Mathf.Min(minP,c.Pitch);maxP=Mathf.Max(maxP,c.Pitch);minR=Mathf.Min(minR,c.Roll);maxR=Mathf.Max(maxR,c.Roll);
+                    maxSlew=Mathf.Max(maxSlew,Mathf.Abs(c.Pitch-previous.Pitch)/.05f,Mathf.Abs(c.Roll-previous.Roll)/.05f);previous=c;
+                    if(Mathf.Abs(c.Pitch)>2||Mathf.Abs(c.Roll)>2)activeSeconds+=.05f;
+                    if(frame%10==0){var pos=DiveRoute.Position(t);csv.WriteLine(FormattableString.Invariant($"{t:F2},{pos.x:F3},{pos.y:F3},{pos.z:F3},{c.Pitch:F3},{c.Roll:F3}"));}
+                }
+            }
+            Need(minP < -7 && maxP > 7 && minR < -8 && maxR > 8,"Both signed axes must have meaningful route excursions");
+            Need(maxSlew<=MotionCueLimits.DegreesPerSecond+.01f,"Route slew limit exceeded");
+            Need(activeSeconds>300,"Long inactive route segments");
+            checks.Add(FormattableString.Invariant($"Limited route pitch {minP:F2}..{maxP:F2}, roll {minR:F2}..{maxR:F2} degrees; max slew {maxSlew:F2} deg/s; >2deg on at least one axis for {activeSeconds:F1}s. Local calculation, no device claim."));
         }
         static void MenuPreview()
         {
@@ -257,7 +280,7 @@ namespace DeepSignal.Editor
         {
             Directory.CreateDirectory("Library/DeepSignalHardware");
             var h=DiveHardware.Current;
-            File.WriteAllText("Library/DeepSignalHardware/emulator-live.json",JsonUtility.ToJson(new Live{time=session.Elapsed,state=session.State.ToString(),armed=h.Chair.Armed,packets=h.Chair.Packets,position=session.ship.position},true));
+            File.WriteAllText("Library/DeepSignalHardware/emulator-live.json",JsonUtility.ToJson(new Live{time=session.Elapsed,state=session.State.ToString(),armed=h.Chair.Armed,packets=h.Chair.Packets,position=session.ship.position,pitch=h.Chair.Current.Pitch,roll=h.Chair.Current.Roll},true));
         }
         static void Capture(string name,Camera camera)
         {
@@ -271,7 +294,8 @@ namespace DeepSignal.Editor
         static void Need(bool condition,string message){if(!condition)throw new Exception(message);}
         static void Write(bool ok,string detail)
         {
-            Directory.CreateDirectory("../../Docs/Tests");File.WriteAllText("../../Docs/Tests/FieldFix_20261109_"+(mode??"setup")+".json",JsonUtility.ToJson(new Report{success=ok,utc=DateTime.UtcNow.ToString("O"),detail=detail,checks=checks.ToArray(),errors=errors.ToArray()},true));
+            string prefix="MotionRevision_20261109_";
+            Directory.CreateDirectory("../../Docs/Tests");File.WriteAllText("../../Docs/Tests/"+prefix+(mode??"setup")+".json",JsonUtility.ToJson(new Report{success=ok,utc=DateTime.UtcNow.ToString("O"),detail=detail,checks=checks.ToArray(),errors=errors.ToArray()},true));
         }
         static void Finish(bool ok,string detail)
         {
@@ -282,6 +306,6 @@ namespace DeepSignal.Editor
             if(EditorApplication.isPlaying)EditorApplication.ExitPlaymode();
         }
         [Serializable] class Report{public bool success;public string utc,detail;public string[] checks,errors;}
-        [Serializable] class Live{public float time;public string state;public bool armed;public long packets;public Vector3 position;}
+        [Serializable] class Live{public float time,pitch,roll;public string state;public bool armed;public long packets;public Vector3 position;}
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 namespace DeepSignal.Hardware
 {
-    // Tactile feedback follows connected Player devices automatically; chair activation remains explicit.
+    // Tactile devices follow Player; chair streaming follows Start/Resume through the standard plugin.
     public sealed class DiveHardware : MonoBehaviour
     {
         public static DiveHardware Current { get; private set; }
@@ -21,7 +21,7 @@ namespace DeepSignal.Hardware
         float retryAt,diagnosticsAt,testAt;
         bool tactileEnabled=true;
         Vector2 scroll;
-        string notice="Tactile feedback connects automatically. Chair motion is enabled separately.";
+        string notice="Connect devices in their applications. Start / Resume controls game motion.";
         string lastLogStatus;
         public string ReadinessSummary { get; private set; }="Проверка оборудования…";
         public string DiagnosticPath=>System.IO.Path.Combine(Application.persistentDataPath,"HardwareStatus.json");
@@ -39,7 +39,7 @@ namespace DeepSignal.Hardware
             if(Current && Current!=this){Destroy(gameObject);return;}
             Current=this;DontDestroyOnLoad(gameObject);
             Chair=new DiveChair();
-            if(!TestWithoutDevices && System.IO.File.Exists(DiveChair.ProfilePath))Chair.LoadProfile();
+            if(!TestWithoutDevices)Chair.UseStandardBridge();
             if(TestWithoutDevices){Recording=new RecordingHapticOutput();Haptics=new HapticRouter(Recording);}
             else {Output=new BhapticsOutput();Haptics=new HapticRouter(Output);Output.Initialize();}
             SceneManager.sceneLoaded+=SceneLoaded;
@@ -111,14 +111,14 @@ namespace DeepSignal.Hardware
         {
             if(Haptics==null || Chair==null)return;
             ReadinessSummary="Тактильность: "+(Haptics.Armed?"подключена":Output!=null&&Output.Ready?"выключена":"устройства не подключены")+
-                "\nКресло: "+(Chair.Armed?"передача движения":Chair.Prepared?"готово к старту":Chair.Configured?"ожидает включения оператором":"не настроено — движение выключено");
+                "\nFutuRift: "+(Chair.Faulted?"ошибка — поток остановлен":!Chair.Enabled?"выключен":Chair.Armed?"команды отправляются":Chair.Configured?"Start запустит передачу через приложение":"только программная проверка");
             try
             {
                 var report=new HardwareReport{utc=System.DateTime.UtcNow.ToString("O"),gameState=session?session.State.ToString():"MainMenu",
                     elapsed=session?session.Elapsed:0,tactileEnabled=tactileEnabled,tactileArmed=Haptics.Armed,
                     tactilePlaying=Haptics.Playing,bhapticsStatus=Output?.Status??"Recording only",devices=Output?.DeviceSummary??"No physical devices",
                     lastRequest=Output?.LastRequest??Haptics.LastCue,accepted=Output?.Accepted??0,rejected=Output?.Rejected??0,
-                    chairConfigured=Chair.Configured,chairArmed=Chair.Armed,chairStatus=Chair.Status,packets=Chair.Packets};
+                    chairConfigured=Chair.Configured,chairEnabled=Chair.Enabled,chairFaulted=Chair.Faulted,chairArmed=Chair.Armed,chairStatus=Chair.Status,packets=Chair.Packets,chairUdpPort=Chair.Port};
                 System.IO.Directory.CreateDirectory(Application.persistentDataPath);
                 System.IO.File.WriteAllText(DiagnosticPath,JsonUtility.ToJson(report,true));
                 string state=report.bhapticsStatus+" | tactile="+report.tactileArmed+" | "+report.chairStatus;
@@ -129,8 +129,8 @@ namespace DeepSignal.Hardware
         [System.Serializable] class HardwareReport
         {
             public string utc,gameState,bhapticsStatus,devices,lastRequest,chairStatus;
-            public bool tactileEnabled,tactileArmed,tactilePlaying,chairConfigured,chairArmed;
-            public float elapsed;public int accepted,rejected;public long packets;
+            public bool tactileEnabled,tactileArmed,tactilePlaying,chairConfigured,chairEnabled,chairFaulted,chairArmed;
+            public float elapsed;public int accepted,rejected,chairUdpPort;public long packets;
         }
         void OnApplicationFocus(bool focus){if(!focus){Haptics?.SetPlaying(false);Chair?.Disarm("Focus lost; stream stopped");}}
         void OnApplicationPause(bool pause){if(pause){Haptics?.SetPlaying(false);Chair?.Disarm("Application paused; stream stopped");}}
@@ -144,7 +144,7 @@ namespace DeepSignal.Hardware
         {
             if(Haptics==null || Chair==null)return;
             if(GUI.Button(new Rect(12,Screen.height-38,Mathf.Min(760,Screen.width-24),28),
-                "HARDWARE / F8   |   Tactile: "+(Haptics.Armed?"ON":Output?.Status??"TEST")+"   |   Chair: "+(Chair.Armed?"STREAMING":Chair.Configured?"READY / OFF":"NOT CONFIGURED")))panel=!panel;
+                "HARDWARE / F8   |   Tactile: "+(Haptics.Armed?"ON":Output?.Status??"TEST")+"   |   Chair: "+(Chair.Faulted?"FAULT":!Chair.Enabled?"OFF":Chair.Armed?"SENDING":Chair.Configured?"AUTO / WAITING":"TEST")))panel=!panel;
             if(!panel)return;
             var rect=new Rect(15,15,680,Mathf.Min(830,Screen.height-65));
             var oldColor=GUI.color;GUI.color=new Color(.035f,.045f,.055f,1);
@@ -179,12 +179,13 @@ namespace DeepSignal.Hardware
             GUILayout.Space(12);
             GUILayout.Label("FutuRift: "+Chair.Status);
             GUILayout.Label("Packets sent: "+Chair.Packets+" (not confirmation of chair movement)");
-            GUILayout.Label("Only load a profile verified by the installation operator.\nStopping UDP is NOT an emergency stop; the bridge controls what happens next.");
-            if(GUILayout.Button("Load documented installation profile (output stays OFF)"))Chair.LoadProfile();
+            GUILayout.Label("Standard controller application: localhost UDP "+Chair.Port+". Choose the chair COM port in that application.\nNo DeepSignal JSON profile required. Start / Resume sends motion after countdown.\nStopping UDP is NOT an emergency stop; the bridge controls what happens next.");
             GUI.enabled=Chair.Configured && !TestWithoutDevices;
-            if(GUILayout.Button("Operator checked installation — ENABLE MOTION FOR NEXT START"))Chair.Prepare();
+            bool motion=GUILayout.Toggle(Chair.Enabled,"Motion with Start / Resume (normally ON)");
+            if(motion!=Chair.Enabled)Chair.SetEnabled(motion);
+            if(Chair.Faulted && GUILayout.Button("Checked fault — restore motion"))Chair.SetEnabled(true);
             GUI.enabled=true;
-            if(GUILayout.Button("Stop command stream / disarm"))Chair.Disarm();
+            if(GUILayout.Button("Stop command stream / switch motion OFF"))Chair.SetEnabled(false);
             GUILayout.Label("Diagnostic report: "+DiagnosticPath);
             GUILayout.EndScrollView();
             if(GUILayout.Button("Close"))panel=false;

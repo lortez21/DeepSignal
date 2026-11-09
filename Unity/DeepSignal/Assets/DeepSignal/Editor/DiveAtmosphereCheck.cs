@@ -48,7 +48,7 @@ namespace DeepSignal.Editor
                     {
                         var threats=s.Enemies.Where(e=>e.CanBeHit&&(e.Phase==EnemyPhase.Telegraph||e.Phase==EnemyPhase.Strike)).OrderBy(e=>Vector3.Distance(e.transform.position,s.ship.position)).ToArray();
                         Bot(s.leftGun,threats.FirstOrDefault());Bot(s.rightGun,threats.LastOrDefault());
-                        var c=p.Current;Need(c.IsFinite&&Mathf.Abs(c.Pitch)<=4.001f&&Mathf.Abs(c.Roll)<=3.001f,"Preview escaped finite bounds");
+                        var c=p.Current;Need(c.IsFinite&&Mathf.Abs(c.Pitch)<=MotionCueLimits.Pitch+.001f&&Mathf.Abs(c.Roll)<=MotionCueLimits.Roll+.001f,"Preview escaped finite bounds");
                         maxRate=Mathf.Max(maxRate,Mathf.Abs(c.Pitch-previous.Pitch)/.02f,Mathf.Abs(c.Roll-previous.Roll)/.02f);previous=c;maxPitch=Mathf.Max(maxPitch,Mathf.Abs(c.Pitch));maxRoll=Mathf.Max(maxRoll,Mathf.Abs(c.Roll));
                         if(s.Elapsed>=58&&captured==0){Capture(s.playerCamera,"01_Underwater_departure");captured++;}
                         if(s.Elapsed>=159.24f&&captured==1){Capture(s.playerCamera,"02_Battle");captured++;}
@@ -90,7 +90,7 @@ namespace DeepSignal.Editor
             p.CheckFreshness(p.LastSampleRealtime+.51);Need(p.State==PreviewState.Fault&&!p.EnablePreview(),"Stale data did not latch fault");s.Advance(.1f);Need(p.State==PreviewState.Fault,"Fault recovered automatically");p.AcknowledgeFault();Need(p.State==PreviewState.Disabled&&!p.EnabledByOperator,"Ack rearmed output");Need(p.EnablePreview(),"Rearm after acknowledgement failed");
             s.ManualSimulation=false;Need(!p.AcceptSample(new MotionCommand(0,0),.02f,p.LastSampleRealtime+.6)&&p.State==PreviewState.Fault,"Late arrival concealed data gap");s.ManualSimulation=true;p.AcknowledgeFault();p.EnablePreview();
             Need(!p.AcceptSample(new MotionCommand(float.NaN,0),.02f,Time.realtimeSinceStartupAsDouble)&&p.State==PreviewState.Fault,"NaN not rejected");p.AcknowledgeFault();p.EnablePreview();Need(!p.AcceptSample(new MotionCommand(0,0),float.PositiveInfinity,Time.realtimeSinceStartupAsDouble),"Infinite dt accepted");p.AcknowledgeFault();p.EnablePreview();p.SimulateSinkLoss();Need(p.State==PreviewState.Fault,"Receiver loss not latched");p.AcknowledgeFault();p.EnablePreview();
-            for(int i=0;i<50;i++)Need(p.AcceptSample(new MotionCommand(100,-100),.02f,Time.realtimeSinceStartupAsDouble),"Finite command rejected");Need(p.Current.Pitch<=4&&p.Current.Roll>=-3,"Oversize finite command not limited");
+            for(int i=0;i<50;i++)Need(p.AcceptSample(new MotionCommand(100,-100),.02f,Time.realtimeSinceStartupAsDouble),"Finite command rejected");Need(p.Current.Pitch<=MotionCueLimits.Pitch&&p.Current.Roll>=-MotionCueLimits.Roll,"Oversize finite command not limited");
             s.DamageHull(100);Need(p.State==PreviewState.Disabled,"Defeat leaves output running");s.BeginAttempt();Need(p.Samples.Count==0&&p.State==PreviewState.Disabled,"Retry retains arm or samples");s.ReturnToPreparation();
             checks.Add("Default off; explicit arm; pause/countdown/end gates; focus recovery waits; stale source >0.5s, NaN/infinite dt, sink loss latch errors; ack does not arm; ±4/±3 degree envelope and retry reset.");
         }

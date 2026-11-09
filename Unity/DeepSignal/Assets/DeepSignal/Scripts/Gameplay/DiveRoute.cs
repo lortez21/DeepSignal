@@ -31,19 +31,34 @@ namespace DeepSignal.Gameplay
                 float envelope=Mathf.Pow(Mathf.Sin((time-200)/35*Mathf.PI),2);
                 p.x+=1.3f*envelope*Mathf.Sin((time-200)*Mathf.PI/12);
             }
-            // Gentle course corrections remain inside the existing corridor and fade before docking.
+            // Course corrections stay within the existing corridor and fade before docking.
             float course=Window(time,30,455,15);
-            p.x+=course*1.1f*Mathf.Sin((time-30)*Mathf.PI*2/42);
-            p.y+=course*.25f*Mathf.Sin((time-30)*Mathf.PI*2/59);
+            float narrow=Window(time,200,230,6);
+            p.x+=course*Mathf.Lerp(2f,1.1f,narrow)*Mathf.Sin((time-30)*Mathf.PI*2/42);
+            // Rise over seabed shelves, then descend back into the channel. Each arc has
+            // zero end velocity; the arch and final docking approach stay at authored height.
+            p.y+=DepthArc(time,38,86,3.5f)+DepthArc(time,90,130,3.2f)
+                +DepthArc(time,155,190,2.8f)+DepthArc(time,224,254,2.8f)
+                +DepthArc(time,260,297,3.5f)+DepthArc(time,328,374,3.8f)
+                +DepthArc(time,380,426,3.8f)+DepthArc(time,432,462,1.8f);
             return p;
         }
         public static Vector3 Forward(float time) => (Position(Mathf.Min(Duration,time+.1f))-Position(Mathf.Max(0,time-.1f))).normalized;
         public static Quaternion Rotation(float time)
         {
             Vector3 forward=Forward(time); if(forward.sqrMagnitude<.1f) forward=Vector3.forward;
-            float turn=Vector3.SignedAngle(Forward(Mathf.Max(.1f,time-.5f)),Forward(Mathf.Min(Duration-.1f,time+.5f)),Vector3.up);
-            return Quaternion.LookRotation(forward,Vector3.up)*Quaternion.Euler(0,0,Mathf.Clamp(-turn*1.25f,-3.5f,3.5f));
+            // Average curvature over four seconds so bank does not snap at spline knots.
+            Vector3 before=Vector3.ProjectOnPlane(Forward(Mathf.Max(.1f,time-2)),Vector3.up);
+            Vector3 after=Vector3.ProjectOnPlane(Forward(Mathf.Min(Duration-.1f,time+2)),Vector3.up);
+            float turn=Vector3.SignedAngle(before,after,Vector3.up)/4;
+            float current=CurrentStrength(time);
+            float narrow=Window(time,200,230,6),bankLimit=Mathf.Lerp(10f,3.5f,narrow);
+            float bank=Mathf.Clamp(-turn*Mathf.Lerp(3.2f,1.25f,narrow),-bankLimit,bankLimit)
+                +1.5f*current*(1-narrow)*Mathf.Sin(time*Mathf.PI/9);
+            return Quaternion.LookRotation(forward,Vector3.up)*Quaternion.Euler(.6f*current*Mathf.Sin(time*Mathf.PI/13),0,Mathf.Clamp(bank,-12f,12f));
         }
+        static float DepthArc(float t,float from,float to,float height)
+        {if(t<=from||t>=to)return 0;float s=Mathf.Sin((t-from)/(to-from)*Mathf.PI);return height*s*s;}
         public static float Window(float t,float from,float to,float fade)
         {return Mathf.SmoothStep(0,1,Mathf.InverseLerp(from,from+fade,t))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(to,to-fade,t));}
         public static float CurrentStrength(float time)=>Mathf.Max(Window(time,90,120,7),Window(time,200,235,8),Window(time,350,390,10));

@@ -48,7 +48,7 @@ namespace DeepSignal.Editor
                     CheckConfiguration();CheckRouter();CheckLoopback();CheckGuardedTransport();
                     var h=DiveHardware.Current;
                     Need(h && h.Recording!=null && !h.Haptics.Armed,"No automatic native output");
-                    Need(!h.Chair.Armed && !h.Chair.Configured && !h.Chair.Arm(),"No chair output without verified profile");
+                    Need(!h.Chair.Armed && !h.Chair.Configured && !h.Chair.Arm(),"Recording test cannot create physical output");
                     Need(Object.FindObjectsByType<DiveHardware>(FindObjectsSortMode.None).Length==1,"Exactly one service");
                     checks.Add("MainMenu: one persistent service, disarmed, recording output only.");
                     SceneManager.LoadScene("Dive");phase=1;
@@ -127,7 +127,7 @@ namespace DeepSignal.Editor
         }
         static void CheckLoopback()
         {
-            // A receiver created here owns a random loopback port. Never contacts 6065, COM or a chair bridge.
+            // A receiver created here owns a random loopback port. Never contacts 50505/6065 or COM.
             using var receiver=new UdpClient(new IPEndPoint(IPAddress.Loopback,0));receiver.Client.ReceiveTimeout=1500;
             using var sender=new TestSender((IPEndPoint)receiver.Client.LocalEndPoint);
             var controller=new FutuRIFTController(sender){Pitch=1.25f,Roll=-.75f};
@@ -139,50 +139,37 @@ namespace DeepSignal.Editor
                 Need(Math.Abs(sample.Pitch-1.25f)<.0001f && Math.Abs(sample.Roll+.75f)<.0001f,"Loopback axes preserved");
                 sender.Disconnect();controller.Stop();int count=sender.Count;Thread.Sleep(230);
                 Need(sender.Count==count,"Queued timer callbacks cannot send after disconnect");
-                checks.Add("FutuRIFT vendor encoder -> isolated UDP loopback -> 33-byte frame/CRC/values verified; queued sends blocked after stop. No COM/6065/physical platform used.");
+                checks.Add("FutuRIFT vendor encoder -> isolated UDP loopback -> 33-byte frame/CRC/values verified; queued sends blocked after stop. No COM/50505/6065/physical platform used.");
             }
             finally{sender.Disconnect();controller.Stop();}
         }
         static void CheckGuardedTransport()
         {
-            Need(!new FutuRiftProfile().Validate(out _),"Empty physical profile must be rejected");
+            using(var standard=new FutuRiftOutput())
+                Need(standard.Port==50505 && !standard.IsRunning && standard.Packets==0,"CapsuleController endpoint ready without a file, no stream on construction");
             using var receiver=new UdpClient(new IPEndPoint(IPAddress.Loopback,0));receiver.Client.ReceiveTimeout=1500;
-            var profile=new FutuRiftProfile
-            {
-                installation="ISOLATED SOFTWARE TEST",documentation="No chair / owned loopback receiver",calibration="Synthetic test values",
-                manufacturerLimitsConfirmed=true,axisMappingConfirmed=true,calibrationConfirmed=true,
-                stopStreamBehaviorConfirmed=true,bridgeTimeoutAndComLossConfirmed=true,independentEmergencyStopConfirmed=true,
-                host="127.0.0.1",port=((IPEndPoint)receiver.Client.LocalEndPoint).Port,units="degrees",stopPolicy="stop-stream",
-                pitchSign=1,rollSign=-1,minPitch=-2,maxPitch=2,minRoll=-2,maxRoll=2,maxDegreesPerSecond=5
-            };
-            Need(profile.Validate(out _),"Synthetic loopback profile valid");
-            using var output=new FutuRiftOutput(profile);
+            using var output=FutuRiftOutput.CreateIsolatedReceiver(((IPEndPoint)receiver.Client.LocalEndPoint).Port);
             Need(!output.IsRunning && output.Packets==0,"Constructing transport does not start output");
             output.Begin();output.Submit(new MotionCommand(1000,1000),.1f);
             IPEndPoint from=null;byte[] bytes=receiver.Receive(ref from);
-            Need(MemoryPacketSink.TryDecode(bytes,out var sample,out _) && Math.Abs(sample.Pitch-.5f)<.001f && Math.Abs(sample.Roll+.5f)<.001f,"Mapping, clamp and slew applied to actual UDP packet");
+            Need(MemoryPacketSink.TryDecode(bytes,out var sample,out _) && Math.Abs(sample.Pitch+.5f)<.001f && Math.Abs(sample.Roll+.5f)<.001f,"CapsuleController inverted axes and slew applied to actual UDP packet");
+            for(int i=0;i<40;i++)output.Submit(new MotionCommand(1000,-1000),.1f);
+            while(receiver.Available>0)receiver.Receive(ref from);
+            bytes=receiver.Receive(ref from);
+            Need(MemoryPacketSink.TryDecode(bytes,out sample,out _) && Math.Abs(sample.Pitch+FutuRiftOutput.PitchLimit)<.001f && Math.Abs(sample.Roll-FutuRiftOutput.RollLimit)<.001f,"Decoded packet respects game cue ceilings after inversion");
             output.End();long count=output.Packets;Thread.Sleep(220);Need(count==output.Packets,"Disarm blocks queued actual transport sends");
             output.Begin();Thread.Sleep(750);Need(!output.IsRunning && output.Fault.Contains("fresh"),"Independent timer watchdog stops stale output");
             output.Begin();bool rejected=false;try{output.Submit(new MotionCommand(float.NaN,0),.1f);}catch(ArgumentException){rejected=true;}
             Need(rejected && !output.IsRunning,"Non-finite samples stop actual transport");
-            checks.Add("Prepared FutuRift adapter: rejects unconfirmed profile; no auto-start; real loopback packets obey mapping/clamp/slew; disarm, stale-data watchdog and NaN rejection passed. Synthetic profile only, no installation certification.");
+            checks.Add("CapsuleController endpoint 50505 configured without files; no stream before game start. Real isolated UDP packets invert both vessel axes and obey 10/12-degree clamp and 5-degree/s slew; stop, stale-data watchdog and NaN rejection passed. These are software checks, not installation certification.");
         }
         static void CheckChairBindings(DiveSession session,DiveChair chair)
         {
             using var receiver=new UdpClient(new IPEndPoint(IPAddress.Loopback,0));receiver.Client.ReceiveTimeout=1500;
-            var p=new FutuRiftProfile
-            {
-                installation="OWNED LOOPBACK RECEIVER",documentation="Automated test, no chair",calibration="Synthetic",
-                manufacturerLimitsConfirmed=true,axisMappingConfirmed=true,calibrationConfirmed=true,
-                stopStreamBehaviorConfirmed=true,bridgeTimeoutAndComLossConfirmed=true,independentEmergencyStopConfirmed=true,
-                port=((IPEndPoint)receiver.Client.LocalEndPoint).Port,units="degrees",stopPolicy="stop-stream",
-                pitchSign=1,rollSign=1,minPitch=-2,maxPitch=2,minRoll=-2,maxRoll=2,maxDegreesPerSecond=5
-            };
-            string path="Library/DeepSignalHardware/loopback.test.json";File.WriteAllText(path,JsonUtility.ToJson(p));
-            Need(chair.LoadProfile(path)&&!chair.Armed,"Profile loading does not arm chair");
-            session.ReturnToPreparation();Need(chair.Prepare() && chair.Prepared && !chair.Armed,"Operator can prepare before Start");
+            session.ReturnToPreparation();chair.UseIsolatedReceiver(((IPEndPoint)receiver.Client.LocalEndPoint).Port);
+            Need(chair.Configured && chair.Enabled && !chair.Armed,"Standard path is ready without file/F8");
             session.BeginAttempt();Need(!chair.Armed,"Countdown remains silent");session.Advance(3);
-            Need(chair.Armed && !chair.Prepared,"Prepared countdown starts the stream once");session.Advance(.1f);
+            Need(chair.Armed,"Start and countdown automatically start stream");session.Advance(.1f);
             IPEndPoint from=null;receiver.Receive(ref from);
             session.DamageHull(1,session.ship.position+session.ship.right);
             for(int i=0;i<16;i++)session.Advance(.05f);
@@ -190,16 +177,22 @@ namespace DeepSignal.Editor
             byte[] impactPacket=receiver.Receive(ref from);
             Need(MemoryPacketSink.TryDecode(impactPacket,out var impact,out _),"Hull impact frame CRC");
             var baseCue=DiveCueMap.Evaluate(session.Elapsed,10,0,out _);
-            Need(impact.Roll>baseCue.Roll+.5f,"Real hull hit adds roll to outgoing UDP");
+            Need(-impact.Roll>baseCue.Roll+.5f,"Real hull hit adds roll before CapsuleController output inversion");
             long count=chair.Packets;
             session.TogglePause();Need(!chair.Armed,"Actual pause disarms stream");Thread.Sleep(160);Need(chair.Packets==count,"No packets after game pause");
-            session.Resume();session.Advance(3);Need(!chair.Armed,"Resume cannot auto-arm chair");
-            Need(chair.Arm(),"Explicit re-arm");session.SendMessage("OnApplicationFocus",false);Need(!chair.Armed,"Focus loss disarms stream");
-            session.SendMessage("OnApplicationFocus",true);session.Resume();session.Advance(3);
-            Need(chair.Arm(),"Explicit re-arm before finish test");session.DamageHull(100);Need(!chair.Armed,"Defeat disarms stream");
-            session.BeginAttempt();session.Advance(3);Need(!chair.Armed,"Retry does not auto-arm");
-            Need(chair.Arm(),"Explicit re-arm before menu test");chair.Bind(null);Need(!chair.Armed,"Scene detach disarms stream");chair.Bind(session);
-            checks.Add("Actual chair game binding against owned loopback: load != arm; explicit pre-start preparation starts at countdown completion; route and real hull-hit event alter decoded UDP; pause/focus loss/defeat/scene detach stop stream; resume and retry never auto-arm.");
+            session.Resume();Need(!chair.Armed,"Resume countdown silent");session.Advance(3);Need(chair.Armed,"Resume needs no F8");
+            session.SendMessage("OnApplicationFocus",false);Need(!chair.Armed,"Focus loss disarms stream");
+            session.SendMessage("OnApplicationFocus",true);Need(!chair.Armed,"Regaining focus alone does not restart stream");
+            session.Resume();session.Advance(3);Need(chair.Armed,"Explicit Resume starts after focus loss");
+            chair.SetEnabled(false);session.TogglePause();session.Resume();session.Advance(3);
+            Need(!chair.Armed,"Manual OFF survives Resume");chair.SetEnabled(true);Need(chair.Armed,"Explicit ON while playing");
+            Thread.Sleep(750);chair.Poll();Need(chair.Faulted && !chair.Armed,"Stale stream latches fault");
+            session.TogglePause();session.Resume();session.Advance(3);Need(!chair.Armed,"Resume does not clear a transport fault");
+            session.ReturnToPreparation();session.BeginAttempt();session.Advance(3);Need(chair.Armed && !chair.Faulted,"Explicit new attempt clears fault");
+            session.DamageHull(100);Need(!chair.Armed,"Defeat stops stream");
+            session.BeginAttempt();session.Advance(3);Need(chair.Armed,"Retry starts stream without F8");
+            chair.Bind(null);Need(!chair.Armed,"Scene detach stops stream");chair.Bind(session);
+            checks.Add("Actual chair game binding: no file/F8; Start/Resume/retry start after countdown; route/hull-hit alter decoded UDP; pause/focus loss/defeat/menu stop; regained focus alone stays paused; manual OFF persists; watchdog fault needs a new attempt or explicit recovery.");
         }
         sealed class TestSender:ISender,IDisposable
         {
@@ -218,7 +211,7 @@ namespace DeepSignal.Editor
             running=false;Application.logMessageReceived-=Log;Application.runInBackground=oldBackground;
             if(File.Exists(Request))File.Delete(Request);if(File.Exists(Active))File.Delete(Active);
             Directory.CreateDirectory("../../Docs/Tests");
-            File.WriteAllText("../../Docs/Tests/Hardware_"+DateTime.UtcNow.ToString("yyyyMMdd")+".json",JsonUtility.ToJson(new Report{success=success,detail=detail,utc=DateTime.UtcNow.ToString("O"),checks=checks.ToArray(),errors=errors.ToArray()},true));
+            File.WriteAllText("../../Docs/Tests/Hardware_CapsuleController_"+DateTime.UtcNow.ToString("yyyyMMdd")+".json",JsonUtility.ToJson(new Report{success=success,detail=detail,utc=DateTime.UtcNow.ToString("O"),checks=checks.ToArray(),errors=errors.ToArray()},true));
             if(EditorApplication.isPlaying)EditorApplication.ExitPlaymode();
         }
         [Serializable]class Report{public bool success;public string detail,utc;public string[] checks,errors;}

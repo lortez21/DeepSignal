@@ -14,7 +14,13 @@ namespace DeepSignal.Motion
             && !float.IsNaN(Roll) && !float.IsInfinity(Roll);
     }
 
-    // These are deliberately small VISUAL TEST limits, not a certified hardware profile.
+    // Artistic command envelope, not a manufacturer rating or installation calibration.
+    // Shared by the local visual preview and the standard-plugin transport.
+    public static class MotionCueLimits
+    {
+        public const float Pitch=10,Roll=12,DegreesPerSecond=5;
+    }
+
     public sealed class PreviewLimiter
     {
         public MotionCommand Current { get; private set; }
@@ -23,10 +29,10 @@ namespace DeepSignal.Motion
             result = Current;
             if (!requested.IsFinite || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime)
                 || deltaTime < 0f) return false;
-            float step = 5f * Mathf.Min(deltaTime, 0.1f);
+            float step = MotionCueLimits.DegreesPerSecond * Mathf.Min(deltaTime, 0.1f);
             Current = new MotionCommand(
-                Mathf.MoveTowards(Current.Pitch, Mathf.Clamp(requested.Pitch, -4f, 4f), step),
-                Mathf.MoveTowards(Current.Roll, Mathf.Clamp(requested.Roll, -3f, 3f), step));
+                Mathf.MoveTowards(Current.Pitch, Mathf.Clamp(requested.Pitch, -MotionCueLimits.Pitch, MotionCueLimits.Pitch), step),
+                Mathf.MoveTowards(Current.Roll, Mathf.Clamp(requested.Roll, -MotionCueLimits.Roll, MotionCueLimits.Roll), step));
             result = Current;
             return true;
         }
