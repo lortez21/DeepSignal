@@ -1,0 +1,11 @@
+{
+    "success": true,
+    "utc": "2026-11-09T16:54:17.4111931Z",
+    "detail": "Stopped by request",
+    "checks": [
+        "Seat alignment handles displaced/rotated tracking origin without detaching controllers from the HMD.",
+        "Stock XRI Starter Assets controller meshes, supported materials and scripts loaded for both hands; separate grip pose exercised.",
+        "Main menu simulated aim ray clicked Settings. Laser, cursor and two menu controllers rendered from game camera. Synthetic poses, not a headset test."
+    ],
+    "errors": []
+}

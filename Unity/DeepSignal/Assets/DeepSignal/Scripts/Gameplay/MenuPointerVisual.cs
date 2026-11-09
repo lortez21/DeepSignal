@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
 using UnityEngine.Rendering;
+using System.Collections.Generic;
 
 namespace DeepSignal.Gameplay
 {
@@ -12,14 +14,14 @@ namespace DeepSignal.Gameplay
         LineRenderer ray;
         Transform cursor;
         Material material;
-        Material bodyMaterial;
+        readonly List<InputAction> modelActions=new();
+        readonly Dictionary<Material,Material> modelMaterials=new();
         bool visible;
         public void Configure(Transform left,Transform right,InputActionAsset controls,LineRenderer line,Transform dot)
         {
             leftPose=left;rightPose=right;ray=line;cursor=dot;
             leftTracked=controls.FindAction("Tracking/LeftTracked",true);rightTracked=controls.FindAction("Tracking/RightTracked",true);
             material=Resources.Load<Material>("MenuPointer");
-            bodyMaterial=Resources.Load<Material>("MenuControllerBody");
             if(!material)throw new System.InvalidOperationException("MenuPointer material missing");
             ray.sharedMaterial=material;ray.useWorldSpace=true;ray.positionCount=2;
             ray.widthMultiplier=1;ray.startWidth=.006f;ray.endWidth=.009f;
@@ -27,27 +29,46 @@ namespace DeepSignal.Gameplay
             ray.alignment=LineAlignment.View;ray.numCapVertices=4;
             ray.shadowCastingMode=ShadowCastingMode.Off;ray.receiveShadows=false;ray.sortingOrder=100;
             cursor.GetComponent<Renderer>().sharedMaterial=material;cursor.localScale=Vector3.one*.022f;
-            if(leftPose)leftModel=CreateController(leftPose,"Left menu controller");
-            if(rightPose)rightModel=CreateController(rightPose,"Right menu controller");
+            if(leftPose)leftModel=CreateController(leftPose,"Left");
+            if(rightPose)rightModel=CreateController(rightPose,"Right");
             SetVisible(false);
         }
-        Transform CreateController(Transform pose,string title)
+        Transform CreateController(Transform aim,string hand)
         {
-            var model=new GameObject(title).transform;model.SetParent(pose,false);
-            Part(model,PrimitiveType.Capsule,"Grip",new Vector3(0,-.035f,-.035f),new Vector3(.036f,.06f,.042f));
-            Part(model,PrimitiveType.Sphere,"Trigger head",new Vector3(0,.015f,-.005f),new Vector3(.06f,.032f,.075f));
-            var tip=Part(model,PrimitiveType.Sphere,"Aim indicator",new Vector3(0,.016f,.03f),new Vector3(.016f,.01f,.012f));
-            tip.sharedMaterial=material;
-            model.gameObject.SetActive(false);return model;
+            var prefab=Resources.Load<GameObject>("XRIControllers/"+hand);
+            if(!prefab)throw new System.InvalidOperationException("XRI "+hand+" controller prefab missing");
+            // The model uses the grip pose. Aim remains independent for precise UI pointing.
+            var model=new GameObject(hand+" menu controller");model.SetActive(false);
+            model.transform.SetParent(aim.parent,false);
+            var driver=model.AddComponent<TrackedPoseDriver>();
+            driver.positionInput=ModelAction(hand,"devicePosition","Vector3");
+            driver.rotationInput=ModelAction(hand,"deviceRotation","Quaternion");
+            driver.trackingStateInput=ModelAction(hand,"trackingState","Integer");
+            driver.updateType=TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
+            // Preserve sample model offsets, orientation, mirrored handedness and materials.
+            var instance=Instantiate(prefab,model.transform,false);
+            // World-space panels draw without depth; draw the nearby controllers after those panels.
+            // Keep the supplied PBR colours/textures, and the pointer above both.
+            foreach(var renderer in instance.GetComponentsInChildren<Renderer>())
+            {
+                var materials=renderer.sharedMaterials;
+                for(int i=0;i<materials.Length;i++)
+                {
+                    var source=materials[i];
+                    if(!modelMaterials.TryGetValue(source,out var overlay))
+                    {overlay=new Material(source){renderQueue=4050};modelMaterials.Add(source,overlay);}
+                    materials[i]=overlay;
+                }
+                renderer.sharedMaterials=materials;
+                renderer.sortingOrder=50;
+            }
+            return model.transform;
         }
-        Renderer Part(Transform parent,PrimitiveType type,string name,Vector3 position,Vector3 scale)
+        InputActionProperty ModelAction(string hand,string control,string type)
         {
-            var part=GameObject.CreatePrimitive(type);part.name=name;part.transform.SetParent(parent,false);
-            part.transform.localPosition=position;part.transform.localScale=scale;
-            var collider=part.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
-            var renderer=part.GetComponent<Renderer>();renderer.sharedMaterial=bodyMaterial?bodyMaterial:material;
-            renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
-            return renderer;
+            var action=new InputAction(hand+" model "+control,InputActionType.Value,
+                "<XRController>{"+hand+"Hand}/"+control,expectedControlType:type);
+            modelActions.Add(action);return new InputActionProperty(action);
         }
         public void SetVisible(bool value)
         {
@@ -65,6 +86,12 @@ namespace DeepSignal.Gameplay
             cursor.localScale=Vector3.one*Mathf.Clamp(Vector3.Distance(aim.origin,endpoint)*.011f,.018f,.045f);
         }
         void LateUpdate(){if(visible)SetVisible(true);}
-        void OnDestroy(){if(leftModel)Destroy(leftModel.gameObject);if(rightModel)Destroy(rightModel.gameObject);}
+        void OnDestroy()
+        {
+            if(leftModel){leftModel.gameObject.SetActive(false);Destroy(leftModel.gameObject);}
+            if(rightModel){rightModel.gameObject.SetActive(false);Destroy(rightModel.gameObject);}
+            foreach(var action in modelActions)action.Dispose();
+            foreach(var material in modelMaterials.Values)Destroy(material);
+        }
     }
 }

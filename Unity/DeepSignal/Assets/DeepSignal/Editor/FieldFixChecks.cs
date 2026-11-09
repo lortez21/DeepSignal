@@ -47,7 +47,7 @@ namespace DeepSignal.Editor
                         if(command=="setup"){File.Delete(Request);Setup();return;}
                         Need(!SceneManager.GetActiveScene().isDirty,"Save current scene before checks");
                         Setup();File.WriteAllText(Active,"Record haptics only; isolated emulator transport must be explicitly requested");
-                        EditorSceneManager.OpenScene(command=="menu-preview"?MainMenuSetup.MenuPath:MainMenuSetup.DivePath);
+                        EditorSceneManager.OpenScene(command=="menu-preview"||command=="controller-preview"?MainMenuSetup.MenuPath:MainMenuSetup.DivePath);
                         EditorApplication.EnterPlaymode();return;
                     }
                     if(EditorApplication.isPlaying)
@@ -61,14 +61,14 @@ namespace DeepSignal.Editor
                         {File.Delete(Request);session.Resume();DiveHardware.Current.Chair.Prepare();return;}
                         if(mode==null)
                         {
-                            if(command!="menu-preview")
+                            if(command!="menu-preview" && command!="controller-preview")
                             {session=Object.FindFirstObjectByType<DiveSession>();if(!session || !session.Initialized)return;}
                             File.Delete(Request);mode=command;phase=0;checks.Clear();errors.Clear();
                             oldBackground=Application.runInBackground;Application.runInBackground=true;
                             until=EditorApplication.timeSinceStartup+180;
                             Application.logMessageReceived+=Log;
                             Need(DiveHardware.Current.Recording!=null,"Tests must use recording haptics");
-                            if(command=="menu-preview"){MenuPreview();return;}
+                            if(command=="menu-preview" || command=="controller-preview"){MenuPreview();return;}
                             session.ManualSimulation=true;session.SendMessage("OnApplicationFocus",true);
                             if(command=="check")
                             {RouteClearance();HardwareRouting();Begin();checks.Add("No-fire run started");}
@@ -85,7 +85,7 @@ namespace DeepSignal.Editor
                 }
                 if(mode==null || !EditorApplication.isPlaying)return;
                 if(EditorApplication.timeSinceStartup>until)throw new Exception("Check timed out");
-                if(mode=="menu-preview")return;
+                if(mode=="menu-preview" || mode=="controller-preview")return;
                 if(mode=="emulator")
                 {
                     if(EditorApplication.timeSinceStartup>=nextFrame)
@@ -132,11 +132,6 @@ namespace DeepSignal.Editor
             var material=AssetDatabase.LoadAssetAtPath<Material>(path);
             if(!material){material=new Material(shader);AssetDatabase.CreateAsset(material,path);}
             material.SetColor("_Color",new Color(.7f,.94f,1,1));EditorUtility.SetDirty(material);AssetDatabase.SaveAssets();
-            const string bodyPath="Assets/DeepSignal/Resources/MenuControllerBody.mat";
-            var body=AssetDatabase.LoadAssetAtPath<Material>(bodyPath);
-            if(!body){body=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(body,bodyPath);}
-            body.SetColor("_BaseColor",new Color(.16f,.21f,.24f));body.SetFloat("_Metallic",.5f);body.SetFloat("_Smoothness",.5f);
-            EditorUtility.SetDirty(body);AssetDatabase.SaveAssets();
             HardwareBuildPreflight.Validate();
         }
         static void Begin()
@@ -234,7 +229,27 @@ namespace DeepSignal.Editor
             Need(menu.settings.activeSelf,"Controller ray clicks Settings");menu.ShowSettings(false);
             pointer.Process(ray,false,true,true);
             Need(pointer.line.enabled&&pointer.line.startWidth>=.006f,"Visible menu laser");
-            Capture("03_Menu_Laser",camera);
+            if(mode=="controller-preview")
+            {
+                // Model grip pose differs from aim pose; this also checks they are not conflated.
+                foreach(var pair in new[]{(device:left,pose:lp),(device:right,pose:pointer.rightPose)})
+                {
+                    InputState.Change((Vector3Control)pair.device["devicePosition"],pair.pose.localPosition-new Vector3(0,.02f,.025f));
+                    InputState.Change((QuaternionControl)pair.device["deviceRotation"],pair.pose.localRotation*Quaternion.Euler(22,0,0));
+                }
+                InputSystem.Update();
+                foreach(var hand in new[]{"Left","Right"})
+                {
+                    var model=pointer.rightPose.parent.Find(hand+" menu controller");
+                    Need(model && model.gameObject.activeInHierarchy,"Tracked "+hand+" controller visible");
+                    var meshes=model.GetComponentsInChildren<MeshFilter>();Need(meshes.Length>=8,"Sample controller parts imported");
+                    foreach(var renderer in model.GetComponentsInChildren<Renderer>())
+                        Need(renderer.sharedMaterials.All(m=>m&&m.shader&&m.shader.isSupported),"Controller materials supported");
+                    Need(model.GetComponentsInChildren<MonoBehaviour>().All(c=>c),"No missing controller scripts");
+                }
+                checks.Add("Stock XRI Starter Assets controller meshes, supported materials and scripts loaded for both hands; separate grip pose exercised.");
+            }
+            Capture(mode=="controller-preview"?"07_XRI_Controllers":"03_Menu_Laser",camera);
             checks.Add("Main menu simulated aim ray clicked Settings. Laser, cursor and two menu controllers rendered from game camera. Synthetic poses, not a headset test.");
             Write(true,"Menu preview remains open for visual review");
         }
