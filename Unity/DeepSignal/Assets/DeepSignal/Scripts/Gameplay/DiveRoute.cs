@@ -31,6 +31,10 @@ namespace DeepSignal.Gameplay
                 float envelope=Mathf.Pow(Mathf.Sin((time-200)/35*Mathf.PI),2);
                 p.x+=1.3f*envelope*Mathf.Sin((time-200)*Mathf.PI/12);
             }
+            // Gentle course corrections remain inside the existing corridor and fade before docking.
+            float course=Window(time,30,455,15);
+            p.x+=course*1.1f*Mathf.Sin((time-30)*Mathf.PI*2/42);
+            p.y+=course*.25f*Mathf.Sin((time-30)*Mathf.PI*2/59);
             return p;
         }
         public static Vector3 Forward(float time) => (Position(Mathf.Min(Duration,time+.1f))-Position(Mathf.Max(0,time-.1f))).normalized;
@@ -38,8 +42,11 @@ namespace DeepSignal.Gameplay
         {
             Vector3 forward=Forward(time); if(forward.sqrMagnitude<.1f) forward=Vector3.forward;
             float turn=Vector3.SignedAngle(Forward(Mathf.Max(.1f,time-.5f)),Forward(Mathf.Min(Duration-.1f,time+.5f)),Vector3.up);
-            return Quaternion.LookRotation(forward,Vector3.up)*Quaternion.Euler(0,0,Mathf.Clamp(-turn*.8f,-2.5f,2.5f));
+            return Quaternion.LookRotation(forward,Vector3.up)*Quaternion.Euler(0,0,Mathf.Clamp(-turn*1.25f,-3.5f,3.5f));
         }
+        public static float Window(float t,float from,float to,float fade)
+        {return Mathf.SmoothStep(0,1,Mathf.InverseLerp(from,from+fade,t))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(to,to-fade,t));}
+        public static float CurrentStrength(float time)=>Mathf.Max(Window(time,90,120,7),Window(time,200,235,8),Window(time,350,390,10));
         public float Distance(float time)
         {
             EnsureDistances(); float at=Mathf.Clamp(time,0,Duration)*4; int i=Mathf.Min((int)at,cumulative.Length-2);

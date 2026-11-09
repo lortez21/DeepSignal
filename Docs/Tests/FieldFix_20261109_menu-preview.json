@@ -1,0 +1,10 @@
+{
+    "success": true,
+    "utc": "2026-11-09T16:30:19.8566132Z",
+    "detail": "Stopped by request",
+    "checks": [
+        "Seat alignment handles displaced/rotated tracking origin without detaching controllers from the HMD.",
+        "Main menu simulated aim ray clicked Settings. Laser, cursor and two menu controllers rendered from game camera. Synthetic poses, not a headset test."
+    ],
+    "errors": []
+}

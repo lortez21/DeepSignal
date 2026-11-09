@@ -180,8 +180,18 @@ namespace DeepSignal.Editor
             };
             string path="Library/DeepSignalHardware/loopback.test.json";File.WriteAllText(path,JsonUtility.ToJson(p));
             Need(chair.LoadProfile(path)&&!chair.Armed,"Profile loading does not arm chair");
-            Need(chair.Arm(),"Explicit arm in running game");session.Advance(.1f);
-            IPEndPoint from=null;receiver.Receive(ref from);long count=chair.Packets;
+            session.ReturnToPreparation();Need(chair.Prepare() && chair.Prepared && !chair.Armed,"Operator can prepare before Start");
+            session.BeginAttempt();Need(!chair.Armed,"Countdown remains silent");session.Advance(3);
+            Need(chair.Armed && !chair.Prepared,"Prepared countdown starts the stream once");session.Advance(.1f);
+            IPEndPoint from=null;receiver.Receive(ref from);
+            session.DamageHull(1,session.ship.position+session.ship.right);
+            for(int i=0;i<16;i++)session.Advance(.05f);
+            while(receiver.Available>0)receiver.Receive(ref from);
+            byte[] impactPacket=receiver.Receive(ref from);
+            Need(MemoryPacketSink.TryDecode(impactPacket,out var impact,out _),"Hull impact frame CRC");
+            var baseCue=DiveCueMap.Evaluate(session.Elapsed,10,0,out _);
+            Need(impact.Roll>baseCue.Roll+.5f,"Real hull hit adds roll to outgoing UDP");
+            long count=chair.Packets;
             session.TogglePause();Need(!chair.Armed,"Actual pause disarms stream");Thread.Sleep(160);Need(chair.Packets==count,"No packets after game pause");
             session.Resume();session.Advance(3);Need(!chair.Armed,"Resume cannot auto-arm chair");
             Need(chair.Arm(),"Explicit re-arm");session.SendMessage("OnApplicationFocus",false);Need(!chair.Armed,"Focus loss disarms stream");
@@ -189,7 +199,7 @@ namespace DeepSignal.Editor
             Need(chair.Arm(),"Explicit re-arm before finish test");session.DamageHull(100);Need(!chair.Armed,"Defeat disarms stream");
             session.BeginAttempt();session.Advance(3);Need(!chair.Armed,"Retry does not auto-arm");
             Need(chair.Arm(),"Explicit re-arm before menu test");chair.Bind(null);Need(!chair.Armed,"Scene detach disarms stream");chair.Bind(session);
-            checks.Add("Actual chair game binding against owned loopback: load != arm; route emits packets; pause/focus loss/defeat/scene detach stop stream; resume and retry never auto-arm.");
+            checks.Add("Actual chair game binding against owned loopback: load != arm; explicit pre-start preparation starts at countdown completion; route and real hull-hit event alter decoded UDP; pause/focus loss/defeat/scene detach stop stream; resume and retry never auto-arm.");
         }
         sealed class TestSender:ISender,IDisposable
         {
@@ -208,7 +218,7 @@ namespace DeepSignal.Editor
             running=false;Application.logMessageReceived-=Log;Application.runInBackground=oldBackground;
             if(File.Exists(Request))File.Delete(Request);if(File.Exists(Active))File.Delete(Active);
             Directory.CreateDirectory("../../Docs/Tests");
-            File.WriteAllText("../../Docs/Tests/Hardware_20261102.json",JsonUtility.ToJson(new Report{success=success,detail=detail,utc=DateTime.UtcNow.ToString("O"),checks=checks.ToArray(),errors=errors.ToArray()},true));
+            File.WriteAllText("../../Docs/Tests/Hardware_"+DateTime.UtcNow.ToString("yyyyMMdd")+".json",JsonUtility.ToJson(new Report{success=success,detail=detail,utc=DateTime.UtcNow.ToString("O"),checks=checks.ToArray(),errors=errors.ToArray()},true));
             if(EditorApplication.isPlaying)EditorApplication.ExitPlaymode();
         }
         [Serializable]class Report{public bool success;public string detail,utc;public string[] checks,errors;}

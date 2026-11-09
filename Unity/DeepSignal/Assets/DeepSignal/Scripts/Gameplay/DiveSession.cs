@@ -59,23 +59,27 @@ namespace DeepSignal.Gameplay
         private float lookYaw,lookPitch,hitTimer,damageTimer;
         private Animation[] mechanisms;
         private bool animationRunning;
-        public static readonly Wave[] Waves={
-            // Four singles after the tutorial, nine pairs, then twelve mixed triples.
-            new(38,false),new(54,false),new(70,false),new(86,false),
-            new(104,false),new(107,false),new(123,false),new(126,false),
-            new(142,true),new(145,false),new(161,false),new(164,true),new(180,false),new(183,false),
-            new(199,true),new(202,false),new(218,false),new(221,true),new(237,true),new(240,false),new(256,false),new(259,true),
-            new(274,false),new(276,false),new(279,true),new(290,false),new(292,true),new(295,true),
-            new(306,false),new(308,true),new(311,false),new(322,false),new(324,true),new(327,true),
-            new(338,false),new(340,false),new(343,true),new(354,false),new(356,true),new(359,true),
-            new(370,false),new(372,false),new(375,true),new(386,false),new(388,true),new(391,true),
-            new(402,false),new(404,true),new(407,false),new(418,false),new(420,true),new(423,true),
-            new(434,false),new(436,true),new(439,true),new(450,false),new(452,true),new(455,true)};
+        public static readonly Wave[] Waves=CreateWaves();
+        public int AttackerLimit => Elapsed<270?3:4;
+        static Wave[] CreateWaves()
+        {
+            var waves=new List<Wave>{new(32,false),new(46,true)};
+            // Short introduction, alternating pairs, mixed triples and a sustained final escort.
+            for(int t=62;t<140;t+=14){waves.Add(new(t,false));waves.Add(new(t+1.8f,true));}
+            for(int t=140;t<270;t+=13)
+            {waves.Add(new(t,false));waves.Add(new(t+1.3f,true));waves.Add(new(t+2.6f,(t/13)%2==0));}
+            for(int t=270;t<390;t+=11)
+            {waves.Add(new(t,true));waves.Add(new(t+1.2f,false));waves.Add(new(t+2.4f,true));}
+            for(int t=390;t<459;t+=9)
+            {waves.Add(new(t,false));waves.Add(new(t+1.2f,true));waves.Add(new(t+2.4f,false));waves.Add(new(t+3.6f,true));}
+            return waves.ToArray();
+        }
 
         private void OnEnable(){controls?.Enable();}
         private void OnDisable(){controls?.Disable();SetAnimations(false);leftGun?.StopEffects();rightGun?.StopEffects();}
         private void Start()
         {
+            gameObject.AddComponent<SeatedOriginAlignment>().Configure(playerCamera,controls);
             leftFire=controls.FindAction("Bench/LeftFire",true);rightFire=controls.FindAction("Bench/RightFire",true);
             leftTracked=controls.FindAction("Tracking/LeftTracked",true);rightTracked=controls.FindAction("Tracking/RightTracked",true);
             leftGun.Initialize(this);rightGun.Initialize(this);
@@ -133,7 +137,7 @@ namespace DeepSignal.Gameplay
                 if(enemy.Phase==EnemyPhase.Finished){enemies.RemoveAt(i);Destroy(enemy.gameObject);}
             }
             int attackers=0;foreach(var e in enemies)if(e.IsAttacker)attackers++;
-            while(nextWave<Waves.Length && Waves[nextWave].time<=Elapsed && IsRunning && attackers<3)
+            while(nextWave<Waves.Length && Waves[nextWave].time<=Elapsed && IsRunning && attackers<AttackerLimit)
             {
                 var wave=Waves[nextWave++];var enemy=Instantiate(wave.hunter?hunterPrefab:rammerPrefab,runtimeCreatures);
                 enemy.Initialize(this,Spawned++);enemies.Add(enemy);attackers++;

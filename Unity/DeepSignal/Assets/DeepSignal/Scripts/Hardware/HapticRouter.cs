@@ -16,8 +16,9 @@ namespace DeepSignal.Hardware
         readonly IHapticOutput output;
         public bool Armed { get; private set; }
         public bool Playing { get; private set; }
-        public float Gain { get; set; } = .35f;
-        // 0 means not identified; operator chooses DK2 (6) or DK3 (8).
+        public float Gain { get; set; } = .55f;
+        // 0 uses the SDK's documented PlayMotors glove layout (8 slots).
+        // An explicit DK2 setting uses 6. The native adapter resolves recognized model names.
         public int GloveMotors { get; set; }
         public int CueCount { get; private set; }
         public string LastCue { get; private set; } = "—";
@@ -51,7 +52,7 @@ namespace DeepSignal.Hardware
                 Event("engine_pulse",.18f);
                 Pulse(HapticPosition.FootL,3,18,180); Pulse(HapticPosition.FootR,3,18,180);
             }
-            if (elapsed>=200 && elapsed<235 && clock>=currentAt)
+            if (DeepSignal.Gameplay.DiveRoute.CurrentStrength(elapsed)>.1f && clock>=currentAt)
             {
                 currentAt=clock+6;
                 Event("current_wave",.55f);
@@ -64,10 +65,10 @@ namespace DeepSignal.Hardware
             if (left)leftAt=clock+.24f;else rightAt=clock+.24f;
             Event(left?"weapon_left":"weapon_right",.75f);
             Pulse(left?HapticPosition.HandL:HapticPosition.HandR,3,60,100);
-            if (GloveMotors==6 || GloveMotors==8)
+            if (GloveMotors==0 || GloveMotors==6 || GloveMotors==8)
             {
-                var motors=new int[GloveMotors];
-                motors[1]=Scale(65); motors[5]=Scale(25); // Index fingertip and wrist, SDK layout.
+                var motors=new int[GloveMotors==6?6:8];
+                motors[1]=Scale(80); motors[2]=Scale(40); motors[5]=Scale(40);
                 output.Pulse(left?HapticPosition.GloveL:HapticPosition.GloveR,motors,100);
             }
         }
@@ -78,6 +79,14 @@ namespace DeepSignal.Hardware
             Event("hull_impact",1,angle);
             Pulse(HapticPosition.Head,4,18,100);
             Pulse(HapticPosition.FootL,3,40,160); Pulse(HapticPosition.FootR,3,40,160);
+        }
+        public void TestCue(string id)
+        {
+            if(!Armed)return;
+            bool wasPlaying=Playing;Playing=true;
+            leftAt=rightAt=hitAt=0;
+            if(id=="weapon_left")Fire(true);else if(id=="weapon_right")Fire(false);else if(id=="hull_impact")Impact(0);
+            Playing=wasPlaying;
         }
         void Event(string id,float strength,float angle=0)
         {

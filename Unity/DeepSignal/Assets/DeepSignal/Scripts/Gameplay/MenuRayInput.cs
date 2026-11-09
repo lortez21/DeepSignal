@@ -16,6 +16,13 @@ namespace DeepSignal.Gameplay
         Button[] buttons;
         EventSystem pointerSystem;
         PointerEventData pointerData;
+        MenuPointerVisual visual;
+        void Start()
+        {
+            gameObject.AddComponent<SeatedOriginAlignment>().Configure(view,controls);
+            var left=rightPose.parent.Find("Left aim pose");
+            visual=gameObject.AddComponent<MenuPointerVisual>();visual.Configure(left,rightPose,controls,line,dot);
+        }
         void OnEnable(){controls.Enable();fire=controls.FindAction("Bench/RightFire",true);tracked=controls.FindAction("Tracking/RightTracked",true);RefreshTargets();}
         // Include hidden pages once; their active/interactable state is checked on each ray.
         public void RefreshTargets(){buttons=canvas.GetComponentsInChildren<Button>(true);}
@@ -56,13 +63,13 @@ namespace DeepSignal.Gameplay
                 if(clicked&&clicked==hit){Cancel();clicked.onClick.Invoke();return;}
             }
             heldBefore=held;
-            if(line){line.enabled=show;line.SetPosition(0,ray.origin);line.SetPosition(1,ray.GetPoint(distance));}
-            if(dot){dot.gameObject.SetActive(hit);dot.position=ray.GetPoint(distance-.006f);}
+            if(visual)visual.Draw(ray,ray.GetPoint(distance),d>0&&d<5,show);
         }
         public void Cancel()
         {
             if((pressed||hovered)&&EventSystem.current){var p=Data();if(pressed)ExecuteEvents.Execute(pressed.gameObject,p,ExecuteEvents.pointerUpHandler);if(hovered)ExecuteEvents.Execute(hovered.gameObject,p,ExecuteEvents.pointerExitHandler);}
             hovered=pressed=null;armed=heldBefore=false;if(line)line.enabled=false;if(dot)dot.gameObject.SetActive(false);
+            if(visual)visual.SetVisible(false);
         }
     }
 }

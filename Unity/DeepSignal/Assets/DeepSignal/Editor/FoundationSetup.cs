@@ -142,8 +142,8 @@ namespace DeepSignal.Editor
             controls.name = "FoundationControls";
             var tracking = controls.AddActionMap("Tracking");
             AddPose(tracking, "Head", "<XRHMD>", "centerEyePosition", "centerEyeRotation");
-            AddPose(tracking, "Left", "<XRController>{LeftHand}", "devicePosition", "pointerRotation");
-            AddPose(tracking, "Right", "<XRController>{RightHand}", "devicePosition", "pointerRotation");
+            AddPose(tracking, "Left", "<XRController>{LeftHand}", "pointerPosition", "pointerRotation");
+            AddPose(tracking, "Right", "<XRController>{RightHand}", "pointerPosition", "pointerRotation");
             var bench = controls.AddActionMap("Bench");
             bench.AddAction("LeftFire", InputActionType.Value, "<XRController>{LeftHand}/trigger", expectedControlLayout: "Axis");
             bench.AddAction("RightFire", InputActionType.Value, "<XRController>{RightHand}/trigger", expectedControlLayout: "Axis");

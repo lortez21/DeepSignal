@@ -1,0 +1,14 @@
+{
+    "success": true,
+    "utc": "2026-11-09T16:24:08.2542287Z",
+    "detail": "Field fixes checked in Editor; no physical devices tested",
+    "checks": [
+        "961 route clearance samples passed. Virtual route peak 5,49 deg/s and 2,08 m/s. Requested cues pitch 6,50, roll 5,48 degrees before per-installation limiting.",
+        "Tactile routes verified with recording output: both gun events, hull event, automatic glove output, DK2 override, hands/feet/visor; no native device claim.",
+        "No-fire run started",
+        "No-fire defeat at 97,15s after 7 impacts.",
+        "Full 480s actual turret-cast run: 109 enemies, 109 kills, hull 100, impacts 0, peak 3, shots 778, hits 474.",
+        "Pause/resume/focus, no automatic physical chair output, and hardware-status JSON verified."
+    ],
+    "errors": []
+}

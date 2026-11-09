@@ -30,13 +30,14 @@ namespace DeepSignal.Motion
         public static MotionCommand Evaluate(float t,float impactAge,float impactSide,out string cue)
         {
             var q=DiveRoute.Rotation(t);
-            float pitch=Mathf.DeltaAngle(0,q.eulerAngles.x)*.55f;
-            float roll=Mathf.DeltaAngle(0,q.eulerAngles.z)*.8f;
+            float pitch=Mathf.DeltaAngle(0,q.eulerAngles.x)*.8f;
+            float roll=Mathf.DeltaAngle(0,q.eulerAngles.z)*1.5f;
             float speed0=Speed(Mathf.Max(0,t-.25f)),speed1=Speed(Mathf.Min(480,t+.25f));
             pitch-=(speed1-speed0)*1.5f;
             cue=t<12?"Разгон":t>465?"Торможение у базы":Mathf.Abs(roll)>.35f?"Манёвр":Mathf.Abs(pitch)>.3f?"Смена глубины":"Ровный ход";
-            if(t>200 && t<235)
-            {float envelope=Mathf.Pow(Mathf.Sin((t-200)/35*Mathf.PI),2);roll+=.6f*envelope*Mathf.Sin((t-200)*Mathf.PI/12);cue="Поперечное течение";}
+            float current=DiveRoute.CurrentStrength(t);
+            if(current>0)
+            {roll+=1.3f*current*Mathf.Sin(t*Mathf.PI/9);pitch+=.45f*current*Mathf.Sin(t*Mathf.PI/13);cue="Поперечное течение";}
             if(impactAge>=0 && impactAge<1.6f)
             {float envelope=Mathf.Sin(Mathf.PI*Mathf.Clamp01(impactAge/1.6f));roll+=impactSide*1.1f*envelope;pitch+=.5f*envelope;cue="Удар по корпусу";}
             return new MotionCommand(pitch,roll);

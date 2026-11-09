@@ -26,7 +26,7 @@ namespace DeepSignal.Gameplay
 
         public void Initialize(DiveSession owner, int serial)
         {
-            session=owner;Health=kind==EnemyKind.Rammer?50:20;
+            session=owner;Health=kind==EnemyKind.Rammer?60:30;
             side=serial%2==0?-1:1; height=1.2f+(serial%3)*.65f;
             start=new Vector3(side*(4+serial%3),height,31+serial%3*2);
             hold=new Vector3(side*(3.0f+serial%2),height,12);
@@ -61,13 +61,14 @@ namespace DeepSignal.Gameplay
                     foreach(var r in renderers)r.SetPropertyBlock(null);
                     animator.CrossFadeInFixedTime(Phase==EnemyPhase.Telegraph?"Telegraph":Phase==EnemyPhase.Strike?"Attack":"Swim",.1f);
                 }
-                else return;
+                // Hit feedback does not freeze the approach or permit permanent stun-lock.
             }
             clock+=dt;
             switch(Phase)
             {
                 case EnemyPhase.Approach:
-                    float duration=kind==EnemyKind.Rammer?8:6;
+                    float pressure=Mathf.Lerp(1,.85f,Mathf.InverseLerp(90,400,session.Elapsed));
+                    float duration=(kind==EnemyKind.Rammer?5.6f:3.8f)*pressure;
                     float t=Mathf.Clamp01(clock/duration);
                     Vector3 local=Vector3.Lerp(start,hold,t);
                     if(kind==EnemyKind.Hunter)local.x+=side*2*Mathf.Sin(t*Mathf.PI);
@@ -77,15 +78,15 @@ namespace DeepSignal.Gameplay
                 case EnemyPhase.Telegraph:
                     Place(hold);
                     warning.startWidth=warning.endWidth=.025f+.012f*Mathf.Sin(clock*8);
-                    if(clock>=(kind==EnemyKind.Rammer?1.5f:.8f))SetPhase(EnemyPhase.Strike);
+                    if(clock>=(kind==EnemyKind.Rammer?1.15f:.75f))SetPhase(EnemyPhase.Strike);
                     break;
                 case EnemyPhase.Strike:
-                    float attackDuration=kind==EnemyKind.Rammer?1.25f:.85f;
+                    float attackDuration=kind==EnemyKind.Rammer?1.1f:.8f;
                     Vector3 impact=new Vector3(side*2.8f,.2f,4.6f);
                     Place(Vector3.Lerp(hold,impact,Mathf.Clamp01(clock/attackDuration)));
                     if(clock>=attackDuration)
                     {
-                        if(!AttackConsumed){AttackConsumed=true;session.DamageHull(kind==EnemyKind.Rammer?15:10,transform.position);}
+                        if(!AttackConsumed){AttackConsumed=true;session.DamageHull(kind==EnemyKind.Rammer?20:12,transform.position);}
                         start=session.ship.InverseTransformPoint(transform.position);
                         SetPhase(EnemyPhase.Retreat);
                     }

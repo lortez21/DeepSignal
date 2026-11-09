@@ -1,0 +1,36 @@
+{
+  "isolation": {
+    "disabledMethods": [
+      "Connect",
+      "Send",
+      "Disconnect",
+      "get_IsConnected"
+    ],
+    "appRoot": "C:\\Users\\lugov\\Documents\\Codex\\2026-10-22\\new-chat\\work\\hardware_fix_20261109\\EMULATOR_NO_SERIAL\\Futurift_Controller_Emulator-v.2.1.0",
+    "originalAssembly": "C3EE854CCD96C18EABFCAD1420A6AF8B801429C818AB950A4C2C4B9E5DC409F4",
+    "serialIoCallsRemaining": 0,
+    "sourceZip": "B53C01016753BDEBF053A12F04C072D74F47CF17E68793065A60A60CCED4E2A2",
+    "isolatedAssembly": "DC7DA8E219D67CFF93B6DABCA952BEB48060BBBACE960C2CF37E4A1435139DD2"
+  },
+  "pause": {
+    "paused": "Paused",
+    "packetsBefore": 1083,
+    "packetsAfter": 1083,
+    "timeBefore": 404.3747863769531,
+    "timeAfter": 404.3747863769531,
+    "unchanged": true
+  },
+  "completion": {
+    "time": 480.0,
+    "state": "Victory",
+    "armed": false,
+    "packets": 1285,
+    "position": {
+      "x": 0.0,
+      "y": -3.0,
+      "z": 700.0
+    }
+  },
+  "physicalHardwareTested": false,
+  "nativeHapticsTested": false
+}

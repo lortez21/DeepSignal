@@ -163,7 +163,7 @@
                 {
                     "name": "",
                     "id": "b253adbe-a79a-40be-9ed3-6bfa4cdb1cf4",
-                    "path": "<XRController>{LeftHand}/devicePosition",
+                    "path": "<XRController>{LeftHand}/pointerPosition",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -207,7 +207,7 @@
                 {
                     "name": "",
                     "id": "31837169-11e7-4b61-94ee-9087fe8ce91c",
-                    "path": "<XRController>{RightHand}/devicePosition",
+                    "path": "<XRController>{RightHand}/pointerPosition",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

@@ -30,11 +30,15 @@ namespace DeepSignal.Gameplay
         private InputAction fire,tracked;
         private EventSystem pointerSystem;
         private PointerEventData pointerData;
+        private MenuPointerVisual pointerVisual;
         private int shownHull=-1,shownScore=-1,shownSecond=-1,shownPercent=-1,shownCountdown=-1;
         private float shownProgress=-1;
+        private string shownHardware;
         private static readonly Color Cyan=new(.35f,.94f,.93f),Orange=new(1,.38f,.17f),White=new(.88f,.98f,1);
         public void Initialize(DiveSession session)
         {
+            pointerVisual=gameObject.AddComponent<MenuPointerVisual>();
+            pointerVisual.Configure(session.leftPose,session.rightPose,session.controls,pointerLine,pointerDot);
             Session=session;fire=session.controls.FindAction("Bench/RightFire",true);tracked=session.controls.FindAction("Tracking/RightTracked",true);
             primary.onClick.AddListener(Primary);secondary.onClick.AddListener(ReturnToMenu);
             if(pausePanel){pausePanel.resume.onClick.AddListener(Primary);pausePanel.mainMenu.onClick.AddListener(ReturnToMenu);}
@@ -43,6 +47,7 @@ namespace DeepSignal.Gameplay
         void Primary(){if(Session.State==DiveState.Paused)Session.Resume();else Session.BeginAttempt();}
         public void StateChanged()
         {
+            shownHardware=null;
             CancelPointer();bool open=IsMenuOpen;
             bool customPause=Session.State==DiveState.Paused && pausePanel;
             menuContent.SetActive(open && !customPause);
@@ -85,6 +90,12 @@ namespace DeepSignal.Gameplay
         public void Refresh()
         {
             if(!Session)return;
+            if(Session.State==DiveState.Preparing && DeepSignal.Hardware.DiveHardware.Current)
+            {
+                string status=DeepSignal.Hardware.DiveHardware.Current.ReadinessSummary;
+                if(status!=shownHardware)
+                {shownHardware=status;footnote.text="8 минут • Автопилот • Две пушки\nКурки — огонь   /   X — пауза\n\n"+status;}
+            }
             if(shownHull!=Session.Hull)
             {
                 shownHull=Session.Hull;hull.text=shownHull+"%";hull.color=shownHull>35?White:Orange;
@@ -137,8 +148,7 @@ namespace DeepSignal.Gameplay
                 if(armed && clicked && clicked==target){ExecuteEvents.Execute(clicked.gameObject,data,ExecuteEvents.pointerClickHandler);return;}
                 armed=true;
             }
-            pointerLine.enabled=showRay;pointerDot.gameObject.SetActive(showRay && intersects);
-            if(showRay){pointerLine.SetPosition(0,ray.origin);pointerLine.SetPosition(1,point);pointerDot.position=point-ray.direction*.005f;}
+            if(pointerVisual)pointerVisual.Draw(ray,point,intersects,showRay);
         }
         public void CancelPointer()
         {
@@ -147,6 +157,7 @@ namespace DeepSignal.Gameplay
             if(hovered && data!=null)ExecuteEvents.Execute(hovered.gameObject,data,ExecuteEvents.pointerExitHandler);
             pressed=hovered=null;armed=wasHeld=false;
             if(pointerLine)pointerLine.enabled=false;if(pointerDot)pointerDot.gameObject.SetActive(false);
+            if(pointerVisual)pointerVisual.SetVisible(false);
         }
         static bool HitButton(Button b,Vector3 point)=>b && b.gameObject.activeInHierarchy && b.interactable && ((RectTransform)b.transform).rect.Contains(b.transform.InverseTransformPoint(point));
         PointerEventData PointerData()
