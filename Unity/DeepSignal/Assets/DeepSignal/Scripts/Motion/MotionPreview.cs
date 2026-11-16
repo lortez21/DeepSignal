@@ -22,7 +22,7 @@ namespace DeepSignal.Motion
         // an installation/operator check before a person uses the physical chair.
         // The faster response is an authored candidate checked in the isolated emulator;
         // neither the SDK clamps nor another game's settings establish physical limits.
-        public const float Pitch=14,Roll=16,DegreesPerSecond=24;
+        public const float Pitch=14,Roll=16,DegreesPerSecond=28;
     }
 
     public sealed class PreviewLimiter

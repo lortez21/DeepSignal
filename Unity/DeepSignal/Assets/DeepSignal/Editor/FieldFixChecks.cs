@@ -23,8 +23,8 @@ namespace DeepSignal.Editor
     public static class FieldFixChecks
     {
         const string Request="Library/DeepSignal.FieldFix.request",Active="Library/DeepSignal.HardwareTest.active";
-        const string ReviewDate="20261117";
-        const float CandidateAngularLimit=24;
+        const string ReviewDate="20261117_v2";
+        const float CandidateAngularLimit=28;
         static string mode;
         static int phase;
         static double until,nextFrame,reviewStarted,reviewLast,reviewSimulated;
@@ -328,7 +328,9 @@ namespace DeepSignal.Editor
         {
             foreach(var section in session.sections)section.root.SetActive(true);Physics.SyncTransforms();
             var problems=new List<string>();maxTurn=maxSpeed=maxPitch=maxRoll=0;
-            for(float t=0;t<=480;t+=.5f)
+            // Faster reversals require denser geometry probes; retain the same volume
+            // and filters. Angular/linear rate estimates below keep the 0.5s lookahead.
+            for(float t=0;t<=480;t+=.25f)
             {
                 var p=DiveRoute.Position(t);var q=DiveRoute.Rotation(t);
                 CheckClearance(t,p,q,"route",problems);
@@ -342,8 +344,8 @@ namespace DeepSignal.Editor
             }
             Need(problems.Count==0,"Route overlaps: "+string.Join(", ",problems));
             Need(maxTurn<=CandidateAngularLimit+.05f&&maxSpeed<4,$"Unexpected route peak: angular {maxTurn:F2} deg/s, speed {maxSpeed:F2} m/s");
-            checks.Add($"3844 clearance poses passed at 961 route times: route orientation, actual vessel orientation and peak impact at age 0.6s from both sides. Same bounding box and collision filters as the previous check. Virtual route peak {maxTurn:F2} deg/s and {maxSpeed:F2} m/s. Requested cues pitch {maxPitch:F2}, roll {maxRoll:F2} degrees before game limiting.");
-            Need(Mathf.Abs(MotionCueLimits.DegreesPerSecond-CandidateAngularLimit)<.001f,"Candidate software slew cap must be 24 deg/s");
+            checks.Add($"7684 clearance calls passed at 1921 route times (0.25s spacing): route orientation, actual vessel orientation and peak impact at age 0.6s from both sides. 5763 unique poses when the no-impact route/vessel orientations coincide. Same bounding box and collision filters as the previous check; angular/linear rate estimates retain the 0.5s lookahead. Virtual route peak {maxTurn:F2} deg/s and {maxSpeed:F2} m/s. Requested cues pitch {maxPitch:F2}, roll {maxRoll:F2} degrees before game limiting.");
+            Need(Mathf.Abs(MotionCueLimits.DegreesPerSecond-CandidateAngularLimit)<.001f,"Candidate software slew cap must be 28 deg/s");
             var limiter=new PreviewLimiter();float minP=0,maxP=0,minR=0,maxR=0,maxSlew=0,activeSeconds=0,maxVesselRate=0;
             MotionCommand previous=default;
             var fine=new List<RouteMotionSample>();var matched=new List<RouteMotionSample>();
@@ -369,7 +371,7 @@ namespace DeepSignal.Editor
             Need(maxSlew<=MotionCueLimits.DegreesPerSecond+.01f,"Route slew limit exceeded");
             Need(maxVesselRate<=CandidateAngularLimit+.05f,$"Actual vessel no-impact orientation exceeds candidate {CandidateAngularLimit} deg/s guard: {maxVesselRate:F2}");
             Need(activeSeconds>300,"Long inactive route segments");
-            checks.Add(FormattableString.Invariant($"Limited route pitch {minP:F2}..{maxP:F2}, roll {minR:F2}..{maxR:F2} degrees; max axis slew {maxSlew:F2} deg/s; actual no-impact vessel quaternion peak {maxVesselRate:F2} deg/s at 0.05s samples; >2deg on at least one axis for {activeSeconds:F1}s. 24deg/s is an unconfirmed visual candidate, not a calibrated physical profile."));
+            checks.Add(FormattableString.Invariant($"Limited route pitch {minP:F2}..{maxP:F2}, roll {minR:F2}..{maxR:F2} degrees; max axis slew {maxSlew:F2} deg/s; actual no-impact vessel quaternion peak {maxVesselRate:F2} deg/s at 0.05s samples; >2deg on at least one axis for {activeSeconds:F1}s. 28deg/s is an unconfirmed visual candidate, not a calibrated physical profile."));
             WriteMotionComparison(fine,matched,maxVesselRate);
         }
         readonly struct RouteMotionSample
@@ -429,7 +431,7 @@ namespace DeepSignal.Editor
         {if(values.Count==0)return 0;values.Sort();int i=values.Count/2;return values.Count%2==0?(values[i-1]+values[i])*.5f:values[i];}
         static void WriteMotionComparison(List<RouteMotionSample> fine,List<RouteMotionSample> matched,float vesselRate)
         {
-            const string baseline="../../Docs/Tests/MotionRevision_20261116_route.csv";
+            const string baseline="../../Docs/Tests/MotionRevision_20261117_route.csv";
             var comparison=new MotionComparison{utc=DateTime.UtcNow.ToString("O"),
                 scope="Software-only 480s visual candidate. Rates are max(abs(pitch derivative),abs(roll derivative)); moving uses >2 or >5deg/s. Reversals ignore <=1deg/s and retain direction across holds. Baseline/candidate comparison uses identical 0.5s sampling; fine current samples use 0.05s. Not physical validation.",
                 baselineFile=baseline,baselineAvailable=File.Exists(baseline),physicallyValidated=false,
@@ -443,11 +445,11 @@ namespace DeepSignal.Editor
                     if(string.IsNullOrWhiteSpace(line))continue;var p=line.Split(',');
                     samples.Add(new RouteMotionSample(float.Parse(p[0],System.Globalization.CultureInfo.InvariantCulture),float.Parse(p[4],System.Globalization.CultureInfo.InvariantCulture),float.Parse(p[5],System.Globalization.CultureInfo.InvariantCulture)));
                 }
-                comparison.baselineMatched=MeasureMotion(samples,"20261116 baseline 0.5s");
+                comparison.baselineMatched=MeasureMotion(samples,"20261117 v1 baseline, 24deg/s cap, 0.5s");
                 var b=comparison.baselineMatched;var c=comparison.candidateMatched;
                 checks.Add(FormattableString.Invariant($"Matched 0.5s dynamics comparison, baseline -> candidate: median axis rate {b.medianAxisRate:F2}->{c.medianAxisRate:F2} deg/s; moving >2deg/s {b.movingSecondsAbove2:F1}->{c.movingSecondsAbove2:F1}s, >5deg/s {b.movingSecondsAbove5:F1}->{c.movingSecondsAbove5:F1}s; pitch/roll reversals {b.pitchDirectionReversals}/{b.rollDirectionReversals}->{c.pitchDirectionReversals}/{c.rollDirectionReversals}; median pitch/roll reversal intervals {b.medianPitchReversalInterval:F2}/{b.medianRollReversalInterval:F2}->{c.medianPitchReversalInterval:F2}/{c.medianRollReversalInterval:F2}s."));
             }
-            else checks.Add("20261116 route CSV not found; baseline comparison unavailable, candidate measurements still saved.");
+            else checks.Add("20261117 v1 route CSV not found; baseline comparison unavailable, candidate measurements still saved.");
             File.WriteAllText("../../Docs/Tests/MotionRevision_"+ReviewDate+"_dynamics.json",JsonUtility.ToJson(comparison,true));
         }
         static void CheckClearance(float time,Vector3 position,Quaternion rotation,string pose,List<string> problems)

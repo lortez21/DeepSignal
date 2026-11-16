@@ -1,0 +1,51 @@
+{
+    "utc": "2026-11-16T22:49:05.5719384Z",
+    "scope": "Software-only 480s visual candidate. Rates are max(abs(pitch derivative),abs(roll derivative)); moving uses >2 or >5deg/s. Reversals ignore <=1deg/s and retain direction across holds. Baseline/candidate comparison uses identical 0.5s sampling; fine current samples use 0.05s. Not physical validation.",
+    "baselineFile": "../../Docs/Tests/MotionRevision_20261117_route.csv",
+    "baselineAvailable": true,
+    "physicallyValidated": false,
+    "candidateSlewCap": 28.0,
+    "noImpactVesselQuaternionPeak": 25.085506439208986,
+    "candidateFine": {
+        "scope": "candidate 0.05s",
+        "sampleSeconds": 0.05000000074505806,
+        "medianAxisRate": 1.6671125888824463,
+        "medianActiveAxisRate": 9.42647933959961,
+        "maxAxisRate": 28.0,
+        "movingSecondsAbove2": 209.25,
+        "movingSecondsAbove5": 139.6998748779297,
+        "longestQuietSeconds": 28.199981689453126,
+        "pitchDirectionReversals": 113,
+        "rollDirectionReversals": 122,
+        "medianPitchReversalInterval": 2.75,
+        "medianRollReversalInterval": 2.5999984741210939
+    },
+    "candidateMatched": {
+        "scope": "candidate 0.5s",
+        "sampleSeconds": 0.5,
+        "medianAxisRate": 1.8856124877929688,
+        "medianActiveAxisRate": 6.927082538604736,
+        "maxAxisRate": 21.07090950012207,
+        "movingSecondsAbove2": 233.5,
+        "movingSecondsAbove5": 143.0,
+        "longestQuietSeconds": 28.0,
+        "pitchDirectionReversals": 113,
+        "rollDirectionReversals": 121,
+        "medianPitchReversalInterval": 3.0,
+        "medianRollReversalInterval": 2.5
+    },
+    "baselineMatched": {
+        "scope": "20261117 v1 baseline, 24deg/s cap, 0.5s",
+        "sampleSeconds": 0.5,
+        "medianAxisRate": 1.652999758720398,
+        "medianActiveAxisRate": 7.017000198364258,
+        "maxAxisRate": 18.360000610351564,
+        "movingSecondsAbove2": 203.0,
+        "movingSecondsAbove5": 129.5,
+        "longestQuietSeconds": 27.0,
+        "pitchDirectionReversals": 83,
+        "rollDirectionReversals": 101,
+        "medianPitchReversalInterval": 4.5,
+        "medianRollReversalInterval": 3.0
+    }
+}

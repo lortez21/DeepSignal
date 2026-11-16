@@ -1,0 +1,26 @@
+{
+    "success": true,
+    "chairFaulted": false,
+    "nativeReady": false,
+    "elapsed": 0.0,
+    "nativeAccepted": 0,
+    "nativeRejected": 0,
+    "skippedLiveSnapshots": 0,
+    "utc": "2026-11-16T22:49:07.8884485Z",
+    "detail": "Field fixes checked in Editor; no physical devices tested",
+    "gameState": "Paused",
+    "chairStatus": "Paused; Resume restarts after countdown",
+    "nativeStatus": "Isolated Player review disabled",
+    "checks": [
+        "7684 clearance calls passed at 1921 route times (0.25s spacing): route orientation, actual vessel orientation and peak impact at age 0.6s from both sides. 5763 unique poses when the no-impact route/vessel orientations coincide. Same bounding box and collision filters as the previous check; angular/linear rate estimates retain the 0.5s lookahead. Virtual route peak 24,35 deg/s and 2,14 m/s. Requested cues pitch 14,04, roll 16,00 degrees before game limiting.",
+        "Limited route pitch -14.00..14.00, roll -16.00..16.00 degrees; max axis slew 28.00 deg/s; actual no-impact vessel quaternion peak 25.09 deg/s at 0.05s samples; >2deg on at least one axis for 382.8s. 28deg/s is an unconfirmed visual candidate, not a calibrated physical profile.",
+        "Matched 0.5s dynamics comparison, baseline -> candidate: median axis rate 1.65->1.89 deg/s; moving >2deg/s 203.0->233.5s, >5deg/s 129.5->143.0s; pitch/roll reversals 83/101->113/121; median pitch/roll reversal intervals 4.50/3.00->3.00/2.50s.",
+        "Tactile routes verified with recording output: both gun events, hull event, automatic glove output, DK2 override, hands/feet/visor; no native device claim.",
+        "No-fire run started",
+        "No-fire defeat at 97,15s after 7 impacts.",
+        "Shot/haptic cadence invariant: left 409 shots = 409 glove pulses; right 409 shots = 409 glove pulses. Both weapon event counts match actual turret shot counters.",
+        "Full 480s actual turret-cast run: 109 enemies, 109 kills, hull 100, impacts 0, peak 3, shots 818, hits 474.",
+        "Pause/resume/focus, no automatic physical chair output, and hardware-status JSON verified."
+    ],
+    "errors": []
+}

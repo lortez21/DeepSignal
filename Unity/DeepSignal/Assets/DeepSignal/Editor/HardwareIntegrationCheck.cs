@@ -23,7 +23,7 @@ namespace DeepSignal.Editor
     {
         const string Request="Library/DeepSignal.HardwareCheck.request";
         const string Active="Library/DeepSignal.HardwareTest.active";
-        const string ReviewDate="20261117";
+        const string ReviewDate="20261117_v2";
         static bool running,oldBackground;
         static double deadline;
         static int phase;
@@ -148,7 +148,7 @@ namespace DeepSignal.Editor
         {
             Need(Math.Abs(FutuRiftOutput.PitchLimit-14)<.001f && Math.Abs(FutuRiftOutput.RollLimit-16)<.001f,
                 "Visual candidate keeps the existing +/-14 pitch and +/-16 roll software ranges");
-            Need(Math.Abs(FutuRiftOutput.DegreesPerSecond-24)<.001f,"Visual candidate declares 24 deg/s software slew cap");
+            Need(Math.Abs(FutuRiftOutput.DegreesPerSecond-28)<.001f,"Visual candidate declares 28 deg/s software slew cap");
             using(var standard=new FutuRiftOutput())
                 Need(standard.Port==6065 && !standard.IsRunning && standard.Packets==0,"Lecture endpoint ready without a file, no stream on construction");
             using var receiver=new UdpClient(new IPEndPoint(IPAddress.Loopback,0));receiver.Client.ReceiveTimeout=1500;
@@ -157,7 +157,7 @@ namespace DeepSignal.Editor
             output.Begin();output.Submit(new MotionCommand(1000,1000),.1f);
             IPEndPoint from=null;byte[] bytes=receiver.Receive(ref from);
             float initialStep=FutuRiftOutput.DegreesPerSecond*.1f;
-            Need(Math.Abs(initialStep-2.4f)<.001f,"24 deg/s candidate permits a 2.4-degree change per 0.1s sample");
+            Need(Math.Abs(initialStep-2.8f)<.001f,"28 deg/s candidate permits a 2.8-degree change per 0.1s sample");
             Need(MemoryPacketSink.TryDecode(bytes,out var sample,out _) && Math.Abs(sample.Pitch+initialStep)<.001f && Math.Abs(sample.Roll+initialStep)<.001f,"CapsuleController inverted axes and slew applied to actual UDP packet");
             for(int i=0;i<40;i++)output.Submit(new MotionCommand(1000,-1000),.1f);
             while(receiver.Available>0)receiver.Receive(ref from);
@@ -167,7 +167,7 @@ namespace DeepSignal.Editor
             output.Begin();Thread.Sleep(750);Need(!output.IsRunning && output.Fault.Contains("fresh"),"Independent timer watchdog stops stale output");
             output.Begin();bool rejected=false;try{output.Submit(new MotionCommand(float.NaN,0),.1f);}catch(ArgumentException){rejected=true;}
             Need(rejected && !output.IsRunning,"Non-finite samples stop actual transport");
-            checks.Add($"Lecture endpoint 6065 configured without files; no stream before game start. Real isolated UDP packets invert both vessel axes and obey unchanged {FutuRiftOutput.PitchLimit}/{FutuRiftOutput.RollLimit}-degree clamp and candidate {FutuRiftOutput.DegreesPerSecond}-degree/s slew (first 0.1s step = {initialStep:F1} degrees); stop, stale-data watchdog and NaN rejection passed. 24deg/s is a visual candidate, unconfirmed on physical hardware; these are software checks, not installation certification.");
+            checks.Add($"Lecture endpoint 6065 configured without files; no stream before game start. Real isolated UDP packets invert both vessel axes and obey unchanged {FutuRiftOutput.PitchLimit}/{FutuRiftOutput.RollLimit}-degree clamp and candidate {FutuRiftOutput.DegreesPerSecond}-degree/s slew (first 0.1s step = {initialStep:F1} degrees); stop, stale-data watchdog and NaN rejection passed. 28deg/s is a visual candidate, unconfirmed on physical hardware; these are software checks, not installation certification.");
         }
         static void CheckChairBindings(DiveSession session,DiveChair chair)
         {

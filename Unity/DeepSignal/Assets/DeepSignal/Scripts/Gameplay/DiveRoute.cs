@@ -69,8 +69,15 @@ namespace DeepSignal.Gameplay
             return Quaternion.Euler(Mathf.Clamp(routePitch+maneuver.x,-14f,14f),yaw,
                 Mathf.Clamp(bank,-Mathf.Lerp(16f,3.5f,narrow),Mathf.Lerp(16f,3.5f,narrow)));
         }
-        // Each seven-second action has a quick entry, hold, counter-steer and recovery.
-        // Gaps are deliberate: the player gets a clear new manoeuvre rather than constant jitter.
+        // Forty distinct actions, usually 10-10.5 seconds apart in open water.
+        // Each 5.85-second action keeps a hold between its faster entry, counter-steer and recovery.
+        // The gentle introduction, narrow station passage and quiet arch remain deliberate.
+        const float EntrySeconds=1.2f,FirstHoldSeconds=.8f,CounterSeconds=1.85f;
+        const float CounterHoldSeconds=.7f,RecoverySeconds=1.3f;
+        const float CounterStart=EntrySeconds+FirstHoldSeconds;
+        const float CounterEnd=CounterStart+CounterSeconds;
+        const float RecoveryStart=CounterEnd+CounterHoldSeconds;
+        const float ManeuverDuration=RecoveryStart+RecoverySeconds;
         readonly struct Maneuver
         {
             public readonly float start,side,pitch,strength;
@@ -78,14 +85,16 @@ namespace DeepSignal.Gameplay
             {this.start=start;this.side=side;this.pitch=pitch;this.strength=strength;}
         }
         static readonly Maneuver[] Maneuvers={
-            new(12,1,3,.45f),new(25,-1,6,.55f),new(39,1,3,.8f),new(52,-1,-6,.8f),
-            new(66,1,6,.9f),new(79,-1,3,.85f),new(92,1,-6,1),new(105,-1,6,1),
-            new(118,1,3,.9f),new(132,-1,-6,.9f),new(145,1,6,1),new(159,-1,3,.95f),
-            new(172,1,-6,1),new(186,-1,6,1),new(199,1,3,.8f),new(213,-1,6,.8f),
-            new(227,1,-6,.85f),new(241,-1,3,1),new(255,1,6,1),new(269,-1,-6,1),
-            new(283,1,3,1),new(320,-1,6,.9f),new(334,1,-6,1),new(347,-1,3,1),
-            new(360,1,6,1),new(373,-1,-6,1),new(386,1,3,1),new(398,-1,6,1),
-            new(410,1,-6,1),new(422,-1,3,1),new(434,1,6,1),new(446,-1,-6,.8f)
+            new(12,1,3,.45f),new(25,-1,6,.55f),new(39,1,3,.8f),new(49,-1,-6,.8f),
+            new(59,1,6,.9f),new(69,-1,3,.9f),new(79,1,-6,.95f),new(89,-1,6,1),
+            new(99,1,3,1),new(109,-1,-6,1),new(119,1,6,1),new(129,-1,3,1),
+            new(139,1,-6,1),new(149,-1,6,1),new(159,1,3,1),new(169,-1,-6,1),
+            new(179,1,6,1),new(189,-1,3,1),new(199,1,3,.8f),new(213,-1,6,.8f),
+            new(227,1,-6,.85f),new(241,-1,3,1),new(251,1,6,1),new(261,-1,-6,1),
+            new(271,1,3,1),new(281,-1,6,1),new(291,1,-6,1),new(320,-1,6,.9f),
+            new(330.5f,1,-6,1),new(341,-1,3,1),new(351.5f,1,6,1),new(362,-1,-6,1),
+            new(372.5f,1,3,1),new(383,-1,6,1),new(393.5f,1,-6,1),new(404,-1,3,1),
+            new(414.5f,1,6,1),new(425,-1,-6,1),new(435.5f,1,3,1),new(446,-1,-6,.8f)
         };
         static Vector2 PlannedManeuver(float time,out string name)
         {
@@ -94,14 +103,14 @@ namespace DeepSignal.Gameplay
             {
                 float age=time-plan.start;
                 if(age<0)break;
-                if(age>=7.2f)continue;
+                if(age>=ManeuverDuration)continue;
                 name=plan.pitch>4?"Нырок и выход":plan.pitch<-4?"Подъём и выравнивание":"Обход и перекладка";
                 Vector2 first=new(plan.pitch,14f*plan.side),counter=new(-plan.pitch*(2f/3f),-12f*plan.side);
-                Vector2 pose=age<1.4f?Vector2.Lerp(Vector2.zero,first,Mathf.SmoothStep(0,1,age/1.4f)):
-                    age<2.5f?first:
-                    age<4.7f?Vector2.Lerp(first,counter,Mathf.SmoothStep(0,1,(age-2.5f)/2.2f)):
-                    age<5.7f?counter:
-                    Vector2.Lerp(counter,Vector2.zero,Mathf.SmoothStep(0,1,(age-5.7f)/1.5f));
+                Vector2 pose=age<EntrySeconds?Vector2.Lerp(Vector2.zero,first,Mathf.SmoothStep(0,1,age/EntrySeconds)):
+                    age<CounterStart?first:
+                    age<CounterEnd?Vector2.Lerp(first,counter,Mathf.SmoothStep(0,1,(age-CounterStart)/CounterSeconds)):
+                    age<RecoveryStart?counter:
+                    Vector2.Lerp(counter,Vector2.zero,Mathf.SmoothStep(0,1,(age-RecoveryStart)/RecoverySeconds));
                 return pose*plan.strength;
             }
             return Vector2.zero;
