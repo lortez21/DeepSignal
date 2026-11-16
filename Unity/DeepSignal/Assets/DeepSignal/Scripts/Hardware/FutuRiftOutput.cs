@@ -19,6 +19,7 @@ namespace DeepSignal.Hardware
         public bool IsRunning=>sender.IsConnected;
         public long Packets=>sender.Packets;
         public string Fault=>sender.Fault;
+        public bool SampleTimedOut=>sender.SampleTimedOut;
         public int Port{get;}
         public MotionCommand Current{get;private set;}
         public FutuRiftOutput():this(DefaultPort){}
@@ -71,10 +72,11 @@ namespace DeepSignal.Hardware
             UdpClient udp;bool connected;long fresh;
             public long Packets{get;private set;}
             public string Fault{get;private set;}="";
+            public bool SampleTimedOut{get;private set;}
             public bool IsConnected{get{lock(gate)return connected;}}
             public GuardedSender(IPEndPoint endpoint){this.endpoint=endpoint;}
             public void Connect()
-            {lock(gate){udp?.Dispose();udp=new UdpClient(AddressFamily.InterNetwork);connected=true;fresh=Stopwatch.GetTimestamp();Fault="";}}
+            {lock(gate){udp?.Dispose();udp=new UdpClient(AddressFamily.InterNetwork);connected=true;fresh=Stopwatch.GetTimestamp();Fault="";SampleTimedOut=false;}}
             public void FreshSample(){lock(gate)fresh=Stopwatch.GetTimestamp();}
             public void Disconnect(){lock(gate){connected=false;udp?.Dispose();udp=null;}}
             public void Send(byte[] bytes)
@@ -83,7 +85,7 @@ namespace DeepSignal.Hardware
                 {
                     if(!connected)return;
                     if((Stopwatch.GetTimestamp()-fresh)/(double)Stopwatch.Frequency>.5)
-                    {Fault="No fresh game samples for 0.5 s; stream stopped";Disconnect();return;}
+                    {SampleTimedOut=true;Fault="No fresh game samples for 0.5 s; stream stopped";Disconnect();return;}
                     if(!MemoryPacketSink.TryDecode(bytes,out _,out _))
                     {Fault="Encoder packet invalid; stream stopped";Disconnect();return;}
                     try{udp.Send(bytes,bytes.Length,endpoint);Packets++;}

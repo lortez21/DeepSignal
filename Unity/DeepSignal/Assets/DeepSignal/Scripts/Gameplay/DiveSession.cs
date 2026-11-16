@@ -33,6 +33,8 @@ namespace DeepSignal.Gameplay
         public event Action<DiveState> StateTransition;
         public event Action AttemptReset;
         public event Action<int,Vector3> HullDamaged;
+        public event Func<bool> ResumeRequested;
+        public string PauseNotice { get; private set; }="";
         public DiveState State { get; private set; }=DiveState.Playing;
         public DiveResult Result { get; private set; }
         public float Countdown { get; private set; }
@@ -100,6 +102,9 @@ namespace DeepSignal.Gameplay
         private void Update()
         {
             if(ManualSimulation || !Initialized)return;
+            // A recovery countdown must contain fresh frames, not just elapsed wall time.
+            if(IsResuming && !string.IsNullOrEmpty(PauseNotice) && Time.unscaledDeltaTime>.25f)
+                PauseForHardware(PauseNotice);
             // Latch action callbacks: XR can update input more than once before this Update.
             // Polling WasPressedThisFrame alone can miss the earlier update's button edge.
             bool pausePress=pauseRequested || (Keyboard.current!=null && Keyboard.current.xKey.wasPressedThisFrame);
@@ -237,7 +242,18 @@ namespace DeepSignal.Gameplay
             else if(State==DiveState.Paused)Resume();
         }
         public void Resume()
-        {if(State!=DiveState.Paused || !focused)return;resumingCountdown=true;Countdown=3;SetState(DiveState.Countdown);}
+        {
+            if(State!=DiveState.Paused || !focused)return;
+            if(ResumeRequested!=null)
+                foreach(Func<bool> check in ResumeRequested.GetInvocationList())if(!check())return;
+            resumingCountdown=true;Countdown=3;SetState(DiveState.Countdown);
+        }
+        public void PauseForHardware(string message)
+        {
+            if(!Initialized || (State!=DiveState.Playing && State!=DiveState.Countdown && State!=DiveState.Paused))return;
+            PauseNotice=message;pauseRequested=false;
+            SetState(DiveState.Paused);
+        }
         private void Finish()
         {
             if(State!=DiveState.Playing)return;
@@ -248,6 +264,7 @@ namespace DeepSignal.Gameplay
         private void SetState(DiveState state)
         {
             if(state!=DiveState.Countdown)resumingCountdown=false;
+            if(state==DiveState.Playing)PauseNotice="";
             State=state;SetAnimations(IsRunning);
             leftGun.StopEffects();rightGun.StopEffects();
             if(ui)ui.StateChanged();
@@ -261,6 +278,7 @@ namespace DeepSignal.Gameplay
             enemies.Clear();Elapsed=0;Hull=100;Score=Kills=Spawned=PeakAttackers=HullImpacts=nextWave=0;
             hitTimer=damageTimer=Countdown=0;Result=default;
             hullImpactTime=-100;hullImpactSide=0;
+            PauseNotice="";
             foreach(var target in training)if(target)target.ResetTarget();
             leftGun.ResetForAttempt();rightGun.ResetForAttempt();
             if(!XRSettings.isDeviceActive){lookYaw=lookPitch=0;view.localRotation=Quaternion.identity;}

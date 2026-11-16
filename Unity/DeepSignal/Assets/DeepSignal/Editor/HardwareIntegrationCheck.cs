@@ -23,7 +23,7 @@ namespace DeepSignal.Editor
     {
         const string Request="Library/DeepSignal.HardwareCheck.request";
         const string Active="Library/DeepSignal.HardwareTest.active";
-        const string ReviewDate="20261117_v2";
+        const string ReviewDate="20261117_recovery";
         static bool running,oldBackground;
         static double deadline;
         static int phase;
@@ -192,13 +192,15 @@ namespace DeepSignal.Editor
             session.Resume();session.Advance(3);Need(chair.Armed,"Explicit Resume starts after focus loss");
             chair.SetEnabled(false);session.TogglePause();session.Resume();session.Advance(3);
             Need(!chair.Armed,"Manual OFF survives Resume");chair.SetEnabled(true);Need(chair.Armed,"Explicit ON while playing");
-            Thread.Sleep(750);chair.Poll();Need(chair.Faulted && !chair.Armed,"Stale stream latches fault");
-            session.TogglePause();session.Resume();session.Advance(3);Need(!chair.Armed,"Resume does not clear a transport fault");
+            Thread.Sleep(750);chair.Poll();Need(chair.Faulted && !chair.Armed && session.State==DiveState.Paused,"Stale stream latches fault and pauses the game");
+            float stoppedAt=session.Elapsed;session.Advance(.1f);Need(session.Elapsed==stoppedAt && !chair.Armed,"Fault cannot silently resume gameplay or motion");
+            session.Resume();Need(!chair.Armed && session.IsResuming,"Explicit timeout recovery stays silent during countdown");
+            session.Advance(3);Need(chair.Armed && !chair.Faulted,"Explicit Resume recovers sample timeout after countdown");
             session.ReturnToPreparation();session.BeginAttempt();session.Advance(3);Need(chair.Armed && !chair.Faulted,"Explicit new attempt clears fault");
             session.DamageHull(100);Need(!chair.Armed,"Defeat stops stream");
             session.BeginAttempt();session.Advance(3);Need(chair.Armed,"Retry starts stream without F8");
             chair.Bind(null);Need(!chair.Armed,"Scene detach stops stream");chair.Bind(session);
-            checks.Add("Actual chair game binding: no file/F8; Start/Resume/retry start after countdown; route/hull-hit alter decoded UDP; pause/focus loss/defeat/menu stop; regained focus alone stays paused; manual OFF persists; watchdog fault needs a new attempt or explicit recovery.");
+            checks.Add("Actual chair game binding: no file/F8; Start/Resume/retry start after countdown; route/hull-hit alter decoded UDP; pause/focus loss/defeat/menu stop; regained focus alone stays paused; manual OFF persists; sample timeout pauses the game and needs an explicit Resume countdown.");
         }
         sealed class TestSender:ISender,IDisposable
         {
