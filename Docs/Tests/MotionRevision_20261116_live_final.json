@@ -1,0 +1,28 @@
+{
+    "time": 480.0,
+    "pitch": -1.479210376739502,
+    "roll": 0.89324951171875,
+    "rate": 1.0,
+    "wallSeconds": 510.38000550000018,
+    "integratedSeconds": 510.3728163978085,
+    "observedRate": 0.9999859142166343,
+    "mode": "emulator-realtime-haptics-complete",
+    "state": "Victory",
+    "chairStatus": "Waiting / ended; no game motion packets",
+    "nativeStatus": "Player connected; visualizer only (0 physical devices)",
+    "armed": false,
+    "chairFaulted": false,
+    "nativeReady": true,
+    "nativeAccepted": 2767,
+    "nativeRejected": 0,
+    "leftShots": 392,
+    "rightShots": 392,
+    "leftGlovePulses": 392,
+    "rightGlovePulses": 392,
+    "packets": 4797,
+    "position": {
+        "x": 0.0,
+        "y": -3.0,
+        "z": 700.0
+    }
+}

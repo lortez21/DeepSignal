@@ -7,12 +7,12 @@ using FutuRIFT;
 
 namespace DeepSignal.Hardware
 {
-    // Endpoint and output signs follow the supplied working CapsuleController reference.
+    // Endpoint follows the lecture (6065); output signs follow the working CapsuleController reference.
     // The standard RTU-TVP plugin encodes frames; the external application owns COM setup.
     // These are game cue ceilings, not a calibration or manufacturer safety rating.
     public sealed class FutuRiftOutput : IMotionOutput, IDisposable
     {
-        public const int DefaultPort=50505;
+        public const int DefaultPort=6065;
         public const float PitchLimit=MotionCueLimits.Pitch,RollLimit=MotionCueLimits.Roll,DegreesPerSecond=MotionCueLimits.DegreesPerSecond;
         readonly GuardedSender sender;
         readonly FutuRIFTController controller;
@@ -33,7 +33,7 @@ namespace DeepSignal.Hardware
         // Caller must own the receiver or use the separately verified NO_SERIAL emulator.
         public static FutuRiftOutput CreateIsolatedReceiver(int port)
         {
-            if(port==DefaultPort||port==6065)throw new ArgumentException("Editor test must not target production or stock example ports");
+            if(port==DefaultPort||port==50505)throw new ArgumentException("Editor test must not target production or legacy receiver ports");
             return new FutuRiftOutput(port);
         }
 #endif

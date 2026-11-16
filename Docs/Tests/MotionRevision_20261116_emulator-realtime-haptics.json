@@ -1,0 +1,20 @@
+{
+    "success": true,
+    "chairFaulted": false,
+    "nativeReady": true,
+    "elapsed": 480.0,
+    "nativeAccepted": 2767,
+    "nativeRejected": 0,
+    "utc": "2026-11-16T17:11:14.3062092Z",
+    "detail": "Emulator review reached victory at 1x measured wall-clock time, including the initial countdown; no physical devices tested",
+    "gameState": "Victory",
+    "chairStatus": "Waiting / ended; no game motion packets",
+    "nativeStatus": "Player connected; visualizer only (0 physical devices)",
+    "checks": [
+        "Official bHaptics Player is connected with zero physical devices. Real game events are mirrored from Recording to its Visualizer; no demonstration fixtures or F8 actions.",
+        "Shot/haptic cadence invariant: left 392 shots = 392 glove pulses; right 392 shots = 392 glove pulses. Both weapon event counts match actual turret shot counters.",
+        "Native Player accepted all 2767 real game requests, zero rejected; victory stopped playback. Visualizer-only, no physical-device test.",
+        "Complete 480-second game route delivered to isolated emulator on UDP 6066 with recording haptics; terminal state disarmed output. Review used 1x measured wall-clock time, including the initial countdown; wall duration 510.37s, integrated time 510.37s. Emulator copy must have NO_SERIAL; no physical device claim."
+    ],
+    "errors": []
+}

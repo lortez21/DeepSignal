@@ -62,7 +62,9 @@ namespace DeepSignal.Hardware
         public void Fire(bool left)
         {
             if (!Armed || !Playing || clock<(left?leftAt:rightAt)) return;
-            if (left)leftAt=clock+.24f;else rightAt=clock+.24f;
+            // The gun owns its firing cadence. Only reject duplicate/spam notifications
+            // above 100 Hz per hand; do not apply a second weapon-sized cooldown here.
+            if (left)leftAt=clock+.01f;else rightAt=clock+.01f;
             Event(left?"weapon_left":"weapon_right",.75f);
             Pulse(left?HapticPosition.HandL:HapticPosition.HandR,3,60,100);
             if (GloveMotors==0 || GloveMotors==6 || GloveMotors==8)

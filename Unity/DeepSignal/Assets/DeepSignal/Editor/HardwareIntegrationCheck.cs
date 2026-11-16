@@ -146,13 +146,14 @@ namespace DeepSignal.Editor
         static void CheckGuardedTransport()
         {
             using(var standard=new FutuRiftOutput())
-                Need(standard.Port==50505 && !standard.IsRunning && standard.Packets==0,"CapsuleController endpoint ready without a file, no stream on construction");
+                Need(standard.Port==6065 && !standard.IsRunning && standard.Packets==0,"Lecture endpoint ready without a file, no stream on construction");
             using var receiver=new UdpClient(new IPEndPoint(IPAddress.Loopback,0));receiver.Client.ReceiveTimeout=1500;
             using var output=FutuRiftOutput.CreateIsolatedReceiver(((IPEndPoint)receiver.Client.LocalEndPoint).Port);
             Need(!output.IsRunning && output.Packets==0,"Constructing transport does not start output");
             output.Begin();output.Submit(new MotionCommand(1000,1000),.1f);
             IPEndPoint from=null;byte[] bytes=receiver.Receive(ref from);
-            Need(MemoryPacketSink.TryDecode(bytes,out var sample,out _) && Math.Abs(sample.Pitch+.5f)<.001f && Math.Abs(sample.Roll+.5f)<.001f,"CapsuleController inverted axes and slew applied to actual UDP packet");
+            float initialStep=FutuRiftOutput.DegreesPerSecond*.1f;
+            Need(MemoryPacketSink.TryDecode(bytes,out var sample,out _) && Math.Abs(sample.Pitch+initialStep)<.001f && Math.Abs(sample.Roll+initialStep)<.001f,"CapsuleController inverted axes and slew applied to actual UDP packet");
             for(int i=0;i<40;i++)output.Submit(new MotionCommand(1000,-1000),.1f);
             while(receiver.Available>0)receiver.Receive(ref from);
             bytes=receiver.Receive(ref from);
@@ -161,7 +162,7 @@ namespace DeepSignal.Editor
             output.Begin();Thread.Sleep(750);Need(!output.IsRunning && output.Fault.Contains("fresh"),"Independent timer watchdog stops stale output");
             output.Begin();bool rejected=false;try{output.Submit(new MotionCommand(float.NaN,0),.1f);}catch(ArgumentException){rejected=true;}
             Need(rejected && !output.IsRunning,"Non-finite samples stop actual transport");
-            checks.Add("CapsuleController endpoint 50505 configured without files; no stream before game start. Real isolated UDP packets invert both vessel axes and obey 10/12-degree clamp and 5-degree/s slew; stop, stale-data watchdog and NaN rejection passed. These are software checks, not installation certification.");
+            checks.Add($"Lecture endpoint 6065 configured without files; no stream before game start. Real isolated UDP packets invert both vessel axes and obey {FutuRiftOutput.PitchLimit}/{FutuRiftOutput.RollLimit}-degree clamp and {FutuRiftOutput.DegreesPerSecond}-degree/s slew; stop, stale-data watchdog and NaN rejection passed. These are software checks, not installation certification.");
         }
         static void CheckChairBindings(DiveSession session,DiveChair chair)
         {

@@ -27,9 +27,17 @@ namespace DeepSignal.Motion
     {
         // Preview axes are Unity local rotations: +X nose down, +Z right side up.
         // They are NOT a calibrated hardware mapping or translation commands.
+        public static Quaternion VesselRotation(float t,float impactAge,float impactSide)
+        {
+            // A single bounded hull response drives both the visible ship and motion source.
+            // Continuous attack/recovery pulse; no instantaneous random jolt.
+            float pulse=impactAge>=0 && impactAge<1.2f
+                ? Mathf.Pow(Mathf.Sin(Mathf.PI*impactAge/1.2f),2):0;
+            return DiveRoute.Rotation(t)*Quaternion.Euler(2f*pulse,0,Mathf.Clamp(impactSide,-1,1)*3.5f*pulse);
+        }
         public static MotionCommand Evaluate(float t,float impactAge,float impactSide,out string cue)
         {
-            var q=DiveRoute.Rotation(t);
+            var q=VesselRotation(t,impactAge,impactSide);
             // The chair follows the visible vessel attitude on both axes.
             float pitch=Mathf.DeltaAngle(0,q.eulerAngles.x);
             float roll=Mathf.DeltaAngle(0,q.eulerAngles.z);
@@ -38,8 +46,7 @@ namespace DeepSignal.Motion
             cue=t<12?"Разгон":t>465?"Торможение у базы":Mathf.Abs(roll)>.35f?"Манёвр":Mathf.Abs(pitch)>.3f?"Смена глубины":"Ровный ход";
             float current=DiveRoute.CurrentStrength(t);
             if(current>0)cue="Поперечное течение"; // already present in the vessel rotation
-            if(impactAge>=0 && impactAge<1.6f)
-            {float envelope=Mathf.Sin(Mathf.PI*Mathf.Clamp01(impactAge/1.6f));roll+=impactSide*1.1f*envelope;pitch+=.5f*envelope;cue="Удар по корпусу";}
+            if(impactAge>=0 && impactAge<1.2f)cue="Удар по корпусу";
             return new MotionCommand(pitch,roll);
         }
         static float Speed(float t){float a=Mathf.Max(0,t-.1f),b=Mathf.Min(480,t+.1f);return (DiveRoute.Position(b)-DiveRoute.Position(a)).magnitude/Mathf.Max(.001f,b-a);}

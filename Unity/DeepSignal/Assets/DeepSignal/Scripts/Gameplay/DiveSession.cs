@@ -36,9 +36,11 @@ namespace DeepSignal.Gameplay
         public DiveState State { get; private set; }=DiveState.Playing;
         public DiveResult Result { get; private set; }
         public float Countdown { get; private set; }
+        public bool IsResuming => State==DiveState.Countdown && resumingCountdown;
         public bool HasFocus => focused;
         private TrainingBeacon[] training;
         private InputAction pauseAction;
+        private bool pauseRequested,resumingCountdown;
         public bool ManualSimulation { get; set; }
         public float Elapsed { get; private set; }
         public int Hull { get; private set; }=100;
@@ -57,6 +59,7 @@ namespace DeepSignal.Gameplay
         private bool focused=true;
         private int nextWave;
         private float lookYaw,lookPitch,hitTimer,damageTimer;
+        private float hullImpactTime=-100,hullImpactSide;
         private Animation[] mechanisms;
         private bool animationRunning;
         public static readonly Wave[] Waves=CreateWaves();
@@ -76,7 +79,8 @@ namespace DeepSignal.Gameplay
         }
 
         private void OnEnable(){controls?.Enable();}
-        private void OnDisable(){controls?.Disable();SetAnimations(false);leftGun?.StopEffects();rightGun?.StopEffects();}
+        private void OnDisable(){pauseRequested=false;controls?.Disable();SetAnimations(false);leftGun?.StopEffects();rightGun?.StopEffects();}
+        private void OnDestroy(){if(pauseAction!=null)pauseAction.performed-=PausePerformed;}
         private void Start()
         {
             gameObject.AddComponent<SeatedOriginAlignment>().Configure(playerCamera,controls);
@@ -88,6 +92,7 @@ namespace DeepSignal.Gameplay
                 else if(a.clip){a.clip.wrapMode=WrapMode.Loop;a.Play();}
             training=FindObjectsByType<TrainingBeacon>(FindObjectsInactive.Include,FindObjectsSortMode.None);
             pauseAction=controls.FindAction("Bench/Pause",true);
+            pauseAction.performed+=PausePerformed;
             Initialized=true;SetShip();
             if(ui){animationRunning=true;ui.Initialize(this);SetState(DiveState.Preparing);}else SetAnimations(true);
             RefreshHUD();
@@ -95,7 +100,17 @@ namespace DeepSignal.Gameplay
         private void Update()
         {
             if(ManualSimulation || !Initialized)return;
-            if(ui && focused && (pauseAction.WasPressedThisFrame() || (Keyboard.current!=null && Keyboard.current.xKey.wasPressedThisFrame)))TogglePause();
+            // Latch action callbacks: XR can update input more than once before this Update.
+            // Polling WasPressedThisFrame alone can miss the earlier update's button edge.
+            bool pausePress=pauseRequested || (Keyboard.current!=null && Keyboard.current.xKey.wasPressedThisFrame);
+            pauseRequested=false;
+            if(ui && focused && pausePress)
+            {
+                // Repeated X while "RESUMING 3..2..1" is shown must not cancel Resume.
+                // Focus loss still interrupts the countdown through OnApplicationFocus.
+                if(!IsResuming)TogglePause();
+                Debug.Log($"[DeepSignal/Pause] Input -> {State}; resuming={IsResuming}; focus={focused}");
+            }
             if(!ui || State==DiveState.Playing)DesktopLook();
             Advance(Mathf.Min(Time.unscaledDeltaTime,.1f));
             if(IsRunning)
@@ -107,6 +122,8 @@ namespace DeepSignal.Gameplay
                 TickGun(rightGun,rightPose,rightFire,rightTracked,xr,desktop,false,Time.unscaledDeltaTime);
             }
         }
+        private void PausePerformed(InputAction.CallbackContext context)
+        {if(Initialized && !ManualSimulation && focused)pauseRequested=true;}
         private void TickGun(DiveTurret gun,Transform pose,InputAction fire,InputAction tracked,bool xr,Ray desktop,bool left,float dt)
         {
             bool valid=!xr||tracked.ReadValue<float>()>.5f;
@@ -151,7 +168,8 @@ namespace DeepSignal.Gameplay
         }
         private void SetShip()
         {
-            ship.SetPositionAndRotation(DiveRoute.Position(Elapsed),DiveRoute.Rotation(Elapsed));
+            ship.SetPositionAndRotation(DiveRoute.Position(Elapsed),
+                DeepSignal.Motion.DiveCueMap.VesselRotation(Elapsed,Elapsed-hullImpactTime,hullImpactSide));
             if(sections!=null)foreach(var section in sections)
             {
                 bool active=Elapsed>=section.from-55 && Elapsed<=section.to+40;
@@ -162,6 +180,8 @@ namespace DeepSignal.Gameplay
         {
             if(!IsRunning || damage<=0)return;
             Hull=Mathf.Max(0,Hull-damage);HullImpacts++;damageTimer=.45f;
+            hullImpactTime=Elapsed;
+            hullImpactSide=Mathf.Sign(ship.InverseTransformPoint(impactPosition??ship.position).x);
             HullDamaged?.Invoke(damage,impactPosition??ship.position);
             if(ui && Hull==0)Finish();
         }
@@ -198,6 +218,7 @@ namespace DeepSignal.Gameplay
         }
         private void OnApplicationFocus(bool value)
         {
+            pauseRequested=false;
             focused=value;
             if(!value){if(ui && Initialized && (State==DiveState.Playing || State==DiveState.Countdown))SetState(DiveState.Paused);
                 SetAnimations(false);leftGun?.StopEffects();rightGun?.StopEffects();ui?.CancelPointer();}
@@ -216,7 +237,7 @@ namespace DeepSignal.Gameplay
             else if(State==DiveState.Paused)Resume();
         }
         public void Resume()
-        {if(State!=DiveState.Paused || !focused)return;Countdown=3;SetState(DiveState.Countdown);}
+        {if(State!=DiveState.Paused || !focused)return;resumingCountdown=true;Countdown=3;SetState(DiveState.Countdown);}
         private void Finish()
         {
             if(State!=DiveState.Playing)return;
@@ -226,6 +247,7 @@ namespace DeepSignal.Gameplay
         }
         private void SetState(DiveState state)
         {
+            if(state!=DiveState.Countdown)resumingCountdown=false;
             State=state;SetAnimations(IsRunning);
             leftGun.StopEffects();rightGun.StopEffects();
             if(ui)ui.StateChanged();
@@ -238,6 +260,7 @@ namespace DeepSignal.Gameplay
             foreach(Transform child in runtimeCreatures){child.gameObject.SetActive(false);Destroy(child.gameObject);}
             enemies.Clear();Elapsed=0;Hull=100;Score=Kills=Spawned=PeakAttackers=HullImpacts=nextWave=0;
             hitTimer=damageTimer=Countdown=0;Result=default;
+            hullImpactTime=-100;hullImpactSide=0;
             foreach(var target in training)if(target)target.ResetTarget();
             leftGun.ResetForAttempt();rightGun.ResetForAttempt();
             if(!XRSettings.isDeviceActive){lookYaw=lookPitch=0;view.localRotation=Quaternion.identity;}

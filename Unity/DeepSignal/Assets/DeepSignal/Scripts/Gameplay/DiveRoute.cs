@@ -32,9 +32,15 @@ namespace DeepSignal.Gameplay
                 p.x+=1.3f*envelope*Mathf.Sin((time-200)*Mathf.PI/12);
             }
             // Course corrections stay within the existing corridor and fade before docking.
-            float course=Window(time,30,455,15);
-            float narrow=Window(time,200,230,6);
-            p.x+=course*Mathf.Lerp(2f,1.1f,narrow)*Mathf.Sin((time-30)*Mathf.PI*2/42);
+            float arch=Window(time,296,320,8);
+            float course=Window(time,30,455,15)*(1-arch);
+            float narrow=Mathf.Max(Window(time,200,230,6),arch);
+            // Smaller, more frequent course corrections: each full left/right cycle takes
+            // 16 seconds, while the narrower station passage reduces their displacement.
+            p.x+=course*Mathf.Lerp(1f,.65f,narrow)*Mathf.Sin((time-30)*Mathf.PI*2/16);
+            // Small rolling depth changes add regular climbs/descents between the large
+            // authored shelves; they fade with the course envelope and inside the passage.
+            p.y+=course*.35f*Mathf.Lerp(1f,.2f,narrow)*Mathf.Sin((time-30)*Mathf.PI*2/18);
             // Rise over seabed shelves, then descend back into the channel. Each arc has
             // zero end velocity; the arch and final docking approach stay at authored height.
             p.y+=DepthArc(time,38,86,3.5f)+DepthArc(time,90,130,3.2f)
@@ -52,10 +58,13 @@ namespace DeepSignal.Gameplay
             Vector3 after=Vector3.ProjectOnPlane(Forward(Mathf.Min(Duration-.1f,time+2)),Vector3.up);
             float turn=Vector3.SignedAngle(before,after,Vector3.up)/4;
             float current=CurrentStrength(time);
-            float narrow=Window(time,200,230,6),bankLimit=Mathf.Lerp(10f,3.5f,narrow);
-            float bank=Mathf.Clamp(-turn*Mathf.Lerp(3.2f,1.25f,narrow),-bankLimit,bankLimit)
-                +1.5f*current*(1-narrow)*Mathf.Sin(time*Mathf.PI/9);
-            return Quaternion.LookRotation(forward,Vector3.up)*Quaternion.Euler(.6f*current*Mathf.Sin(time*Mathf.PI/13),0,Mathf.Clamp(bank,-12f,12f));
+            float narrow=Mathf.Max(Window(time,200,230,6),Window(time,296,320,8)),bankLimit=Mathf.Lerp(14f,3.5f,narrow);
+            float bank=Mathf.Clamp(-turn*Mathf.Lerp(4.4f,1.25f,narrow),-bankLimit,bankLimit)
+                +2.5f*current*(1-narrow)*Mathf.Sin(time*Mathf.PI/3);
+            // Visible current buffeting shares the same pose as the motion cue source.
+            // It fades at section edges and stays quieter in the narrow station passage.
+            float pitchCurrent=2f*current*Mathf.Lerp(1f,.35f,narrow)*Mathf.Sin(time*Mathf.PI/3.8f);
+            return Quaternion.LookRotation(forward,Vector3.up)*Quaternion.Euler(pitchCurrent,0,Mathf.Clamp(bank,-16f,16f));
         }
         static float DepthArc(float t,float from,float to,float height)
         {if(t<=from||t>=to)return 0;float s=Mathf.Sin((t-from)/(to-from)*Mathf.PI);return height*s*s;}

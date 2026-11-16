@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 
 namespace DeepSignal.Hardware
 {
-    // Tactile devices follow Player; chair streaming follows Start/Resume through the standard plugin.
+    // Live tactile events follow Player (physical devices or its Haptic Visualizer).
+    // Chair streaming follows Start/Resume through the standard plugin.
     public sealed class DiveHardware : MonoBehaviour
     {
         public static DiveHardware Current { get; private set; }
@@ -14,6 +15,65 @@ namespace DeepSignal.Hardware
         public BhapticsOutput Output { get; private set; }
         public RecordingHapticOutput Recording { get; private set; }
         public DiveChair Chair { get; private set; }
+#if UNITY_EDITOR
+        IsolatedVisualizerOutput isolatedVisualizer;
+        public bool PlayerVisualizerReviewReady=>isolatedVisualizer!=null && isolatedVisualizer.Ready;
+        public string PlayerVisualizerReviewStatus=>isolatedVisualizer?.Status??"Isolated Player review disabled";
+        public int PlayerVisualizerReviewAccepted=>isolatedVisualizer?.Native.Accepted??0;
+        public int PlayerVisualizerReviewRejected=>isolatedVisualizer?.Native.Rejected??0;
+
+        // Explicit Editor-only opt-in. Recording and the isolated chair path remain intact.
+        // No production build can enable this review bridge.
+        public bool UsePlayerVisualizerForIsolatedReview()
+        {
+            if(!TestWithoutDevices || Recording==null || Output!=null)
+                throw new System.InvalidOperationException("Player review requires TestWithoutDevices and Recording output");
+            bool armed=Haptics.Armed,playing=Haptics.Playing;
+            float gain=Haptics.Gain;int gloveMotors=Haptics.GloveMotors;
+            isolatedVisualizer?.Dispose();
+            isolatedVisualizer=new IsolatedVisualizerOutput(Recording);
+            Haptics=new HapticRouter(isolatedVisualizer){Gain=gain,GloveMotors=gloveMotors};
+            Haptics.Arm(armed);Haptics.SetPlaying(playing);
+            isolatedVisualizer.Poll();
+            return !isolatedVisualizer.Blocked;
+        }
+
+        sealed class IsolatedVisualizerOutput : IHapticOutput,System.IDisposable
+        {
+            readonly RecordingHapticOutput recording;
+            public readonly BhapticsOutput Native=new();
+            public bool Blocked { get; private set; }
+            public bool Ready=>!Blocked && Native.Ready && !Native.HasPhysicalDevices;
+            public string Status=>Blocked?"REVIEW STOPPED: physical haptic device detected":Native.Status;
+            float retryAt;
+            public IsolatedVisualizerOutput(RecordingHapticOutput recording)
+            {this.recording=recording;Native.Initialize();retryAt=Time.unscaledTime+5;}
+            public void Poll()
+            {
+                if(Blocked)return;
+                Native.Refresh();
+                if(Native.HasPhysicalDevices)
+                {Blocked=true;Native.Stop();return;}
+                if(!Native.Ready && Time.unscaledTime>=retryAt)
+                {
+                    retryAt=Time.unscaledTime+5;Native.Dispose();Native.Initialize();
+                    if(Native.HasPhysicalDevices){Blocked=true;Native.Stop();}
+                }
+            }
+            bool CanSend()
+            {
+                // Re-check immediately before each request. A detected device latches
+                // this bridge off; removing it alone never re-enables the native path.
+                Poll();return Ready;
+            }
+            public void Play(string id,float intensity,float angle)
+            {recording.Play(id,intensity,angle);if(CanSend())Native.Play(id,intensity,angle);}
+            public void Pulse(HapticPosition position,int[] motors,int milliseconds)
+            {recording.Pulse(position,motors,milliseconds);if(CanSend())Native.Pulse(position,motors,milliseconds);}
+            public void Stop(){recording.Stop();Native.Stop();}
+            public void Dispose(){Native.Dispose();}
+        }
+#endif
         DiveSession session;
         bool panel;
         public bool OperatorPanelVisible=>panel;
@@ -79,10 +139,13 @@ namespace DeepSignal.Hardware
         {
             tactileEnabled=value;
             Haptics.Arm(value && (Recording!=null || (Output!=null && Output.Ready)));
-            notice=value?"Automatic tactile feedback enabled":"Tactile feedback switched off";
+            notice=value?"Live haptics enabled for bHaptics Player and its visualizer":"Tactile feedback switched off";
         }
         void Update()
         {
+#if UNITY_EDITOR
+            isolatedVisualizer?.Poll();
+#endif
             if(Keyboard.current!=null && Keyboard.current.f8Key.wasPressedThisFrame)panel=!panel;
             Chair?.Poll();
             if(Output!=null && Time.unscaledTime>=pollAt)
@@ -110,7 +173,11 @@ namespace DeepSignal.Hardware
         public void WriteDiagnostics()
         {
             if(Haptics==null || Chair==null)return;
-            ReadinessSummary="Тактильность: "+(Haptics.Armed?"подключена":Output!=null&&Output.Ready?"выключена":"устройства не подключены")+
+            string tactileStatus=Recording!=null?"программная запись без устройств":
+                !tactileEnabled?"выключена":Output==null||!Output.Ready?"нет связи с bHaptics Player":
+                Output.HasPhysicalDevices?"Player подключён; устройств: "+Output.ConnectedCount:
+                "визуализатор Player; физических устройств нет";
+            ReadinessSummary="Тактильность: "+tactileStatus+
                 "\nFutuRift: "+(Chair.Faulted?"ошибка — поток остановлен":!Chair.Enabled?"выключен":Chair.Armed?"команды отправляются":Chair.Configured?"Start запустит передачу через приложение":"только программная проверка");
             try
             {
@@ -118,6 +185,8 @@ namespace DeepSignal.Hardware
                     elapsed=session?session.Elapsed:0,tactileEnabled=tactileEnabled,tactileArmed=Haptics.Armed,
                     tactilePlaying=Haptics.Playing,bhapticsStatus=Output?.Status??"Recording only",devices=Output?.DeviceSummary??"No physical devices",
                     lastRequest=Output?.LastRequest??Haptics.LastCue,accepted=Output?.Accepted??0,rejected=Output?.Rejected??0,
+                    bhapticsPlayerConnected=Output?.PlayerConnected??false,physicalDeviceCount=Output?.ConnectedCount??0,
+                    hapticVisualizerOnly=Output?.PreviewOnly??false,
                     chairConfigured=Chair.Configured,chairEnabled=Chair.Enabled,chairFaulted=Chair.Faulted,chairArmed=Chair.Armed,chairStatus=Chair.Status,packets=Chair.Packets,chairUdpPort=Chair.Port};
                 System.IO.Directory.CreateDirectory(Application.persistentDataPath);
                 System.IO.File.WriteAllText(DiagnosticPath,JsonUtility.ToJson(report,true));
@@ -129,8 +198,8 @@ namespace DeepSignal.Hardware
         [System.Serializable] class HardwareReport
         {
             public string utc,gameState,bhapticsStatus,devices,lastRequest,chairStatus;
-            public bool tactileEnabled,tactileArmed,tactilePlaying,chairConfigured,chairEnabled,chairFaulted,chairArmed;
-            public float elapsed;public int accepted,rejected,chairUdpPort;public long packets;
+            public bool tactileEnabled,tactileArmed,tactilePlaying,bhapticsPlayerConnected,hapticVisualizerOnly,chairConfigured,chairEnabled,chairFaulted,chairArmed;
+            public float elapsed;public int accepted,rejected,physicalDeviceCount,chairUdpPort;public long packets;
         }
         void OnApplicationFocus(bool focus){if(!focus){Haptics?.SetPlaying(false);Chair?.Disarm("Focus lost; stream stopped");}}
         void OnApplicationPause(bool pause){if(pause){Haptics?.SetPlaying(false);Chair?.Disarm("Application paused; stream stopped");}}
@@ -139,12 +208,15 @@ namespace DeepSignal.Hardware
         {
             if(Current!=this)return;
             SceneManager.sceneLoaded-=SceneLoaded;Bind(null);Output?.Dispose();Chair?.Dispose();Current=null;
+#if UNITY_EDITOR
+            isolatedVisualizer?.Dispose();isolatedVisualizer=null;
+#endif
         }
         void OnGUI()
         {
             if(Haptics==null || Chair==null)return;
             if(GUI.Button(new Rect(12,Screen.height-38,Mathf.Min(760,Screen.width-24),28),
-                "HARDWARE / F8   |   Tactile: "+(Haptics.Armed?"ON":Output?.Status??"TEST")+"   |   Chair: "+(Chair.Faulted?"FAULT":!Chair.Enabled?"OFF":Chair.Armed?"SENDING":Chair.Configured?"AUTO / WAITING":"TEST")))panel=!panel;
+                "HARDWARE / F8   |   Tactile: "+(Haptics.Armed?(Output?.PreviewOnly==true?"PLAYER PREVIEW / NO DEVICES":"ON"):Output?.Status??"TEST")+"   |   Chair: "+(Chair.Faulted?"FAULT":!Chair.Enabled?"OFF":Chair.Armed?"SENDING":Chair.Configured?"AUTO / WAITING":"TEST")))panel=!panel;
             if(!panel)return;
             var rect=new Rect(15,15,680,Mathf.Min(830,Screen.height-65));
             var oldColor=GUI.color;GUI.color=new Color(.035f,.045f,.055f,1);
@@ -155,7 +227,7 @@ namespace DeepSignal.Hardware
             GUILayout.Label("bHaptics: "+(Output?.Status??"TEST / no devices"));
             GUILayout.Label(Output?.DeviceSummary??"Recording only");
             GUILayout.Space(8);GUILayout.Label(notice);
-            bool enabled=GUILayout.Toggle(tactileEnabled,"Automatic tactile feedback (connected bHaptics devices)");
+            bool enabled=GUILayout.Toggle(tactileEnabled,"Live haptics to bHaptics Player (devices / Haptic Visualizer)");
             if(enabled!=tactileEnabled)SetTactileEnabled(enabled);
             GUI.enabled=true;
             GUILayout.Label("Intensity: "+Mathf.RoundToInt(Haptics.Gain*100)+"%");
@@ -165,7 +237,7 @@ namespace DeepSignal.Hardware
             int selected=GUILayout.Toolbar(choice,new[]{"Automatic","DK2 — 6 motors","DK3 — 8 motors"});
             Haptics.GloveMotors=selected==1?6:selected==2?8:0;
             if(GUILayout.Button("Reconnect bHaptics Player"))
-            {Haptics.Arm(false);Output?.Dispose();Output?.Initialize();notice="Reconnecting. Paired devices will be enabled automatically.";}
+            {Haptics.Arm(false);Output?.Dispose();Output?.Initialize();notice="Reconnecting Player. Live events resume automatically; device presence is shown separately.";}
             GUI.enabled=Haptics.Armed && !(session && session.IsRunning);
             GUILayout.BeginHorizontal();
             if(GUILayout.Button("Test left recoil"))TestTactile("weapon_left");

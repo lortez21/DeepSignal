@@ -1,0 +1,11 @@
+{
+    "success": true,
+    "utc": "2026-11-16T16:50:58.8946535Z",
+    "detail": "Synthetic left XR primaryButton exercised through the real action and Update; no physical devices.",
+    "checks": [
+        "XR X: first press pauses; hold does not toggle; second press resumes; extra X during RESUMING does not cancel; hold through countdown does not re-pause.",
+        "Three additional complete XR X pause/release/resume cycles passed.",
+        "Focus loss freezes play and cancels countdown; held X/focus recovery cannot auto-resume; a fresh X or the Resume button works."
+    ],
+    "errors": []
+}

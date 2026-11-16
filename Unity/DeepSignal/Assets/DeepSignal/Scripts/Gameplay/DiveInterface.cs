@@ -32,11 +32,15 @@ namespace DeepSignal.Gameplay
         private PointerEventData pointerData;
         private MenuPointerVisual pointerVisual;
         private int shownHull=-1,shownScore=-1,shownSecond=-1,shownPercent=-1,shownCountdown=-1;
+        private Text countdownCaption;
+        private string initialCountdownCaption;
         private float shownProgress=-1;
         private string shownHardware;
         private static readonly Color Cyan=new(.35f,.94f,.93f),Orange=new(1,.38f,.17f),White=new(.88f,.98f,1);
         public void Initialize(DiveSession session)
         {
+            countdownCaption=countdownGroup.transform.Find("Countdown label")?.GetComponent<Text>();
+            if(countdownCaption)initialCountdownCaption=countdownCaption.text;
             pointerVisual=gameObject.AddComponent<MenuPointerVisual>();
             pointerVisual.Configure(session.leftPose,session.rightPose,session.controls,pointerLine,pointerDot);
             Session=session;fire=session.controls.FindAction("Bench/RightFire",true);tracked=session.controls.FindAction("Tracking/RightTracked",true);
@@ -53,6 +57,7 @@ namespace DeepSignal.Gameplay
             menuContent.SetActive(open && !customPause);
             if(pausePanel){pausePanel.gameObject.SetActive(customPause);if(customPause)pausePanel.Refresh(Session);}
             countdownGroup.SetActive(Session.State==DiveState.Countdown);
+            if(countdownCaption)countdownCaption.text=Session.IsResuming?"RESUMING":initialCountdownCaption;
             hud.gameObject.SetActive(!open);
             if(open || Session.State==DiveState.Countdown)
             {

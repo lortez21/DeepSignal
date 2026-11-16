@@ -1,0 +1,28 @@
+{
+    "time": 92.4666519165039,
+    "pitch": -1.6246328353881837,
+    "roll": 12.44586181640625,
+    "rate": 1.0,
+    "wallSeconds": 95.48879609999949,
+    "integratedSeconds": 95.48851745703723,
+    "observedRate": 0.9999970819303035,
+    "mode": "emulator-realtime",
+    "state": "Playing",
+    "chairStatus": "Sending to 127.0.0.1:6066 — no physical-chair acknowledgement",
+    "nativeStatus": "Isolated Player review disabled",
+    "armed": true,
+    "chairFaulted": false,
+    "nativeReady": false,
+    "nativeAccepted": 0,
+    "nativeRejected": 0,
+    "leftShots": 29,
+    "rightShots": 29,
+    "leftGlovePulses": 29,
+    "rightGlovePulses": 29,
+    "packets": 924,
+    "position": {
+        "x": -2.036867618560791,
+        "y": -3.6194539070129396,
+        "z": 127.66607666015625
+    }
+}

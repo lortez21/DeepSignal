@@ -1,0 +1,23 @@
+{
+    "success": true,
+    "playerConnected": true,
+    "demonstrativePreview": false,
+    "physicalDeviceCount": 0,
+    "accepted": 18,
+    "rejected": 0,
+    "utc": "2026-11-16T17:12:14.7012117Z",
+    "detail": "Native SDK requests accepted; inspect the official Haptic Visualizer separately.",
+    "status": "Player connected; visualizer only (0 physical devices)",
+    "checks": [
+        "Native Player connected with zero physical devices; preview-only status is explicit.",
+        "SDK accepted left recoil with zero physical devices.",
+        "SDK accepted right recoil with zero physical devices.",
+        "SDK accepted hull impact with zero physical devices.",
+        "SDK accepted engine pattern with zero physical devices.",
+        "SDK accepted current pattern with zero physical devices.",
+        "Pause calls StopAll and suppresses shots, impacts and ambient requests.",
+        "SDK accepted live recoil after resume with zero physical devices.",
+        "Resume uses the existing Player connection without a manual arm action.",
+        "Disable stops output and suppresses subsequent events; no event queue is replayed."
+    ]
+}

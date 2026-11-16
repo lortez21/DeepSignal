@@ -18,7 +18,9 @@ namespace DeepSignal.Motion
     // Shared by the local visual preview and the standard-plugin transport.
     public static class MotionCueLimits
     {
-        public const float Pitch=10,Roll=12,DegreesPerSecond=5;
+        // Bounded game cues, below the SDK angular clamps. These values still require
+        // an installation/operator check before a person uses the physical chair.
+        public const float Pitch=14,Roll=16,DegreesPerSecond=12;
     }
 
     public sealed class PreviewLimiter
