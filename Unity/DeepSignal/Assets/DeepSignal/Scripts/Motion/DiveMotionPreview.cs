@@ -44,6 +44,7 @@ namespace DeepSignal.Motion
             float speed0=Speed(Mathf.Max(0,t-.25f)),speed1=Speed(Mathf.Min(480,t+.25f));
             pitch-=(speed1-speed0)*1.5f;
             cue=t<12?"Разгон":t>465?"Торможение у базы":Mathf.Abs(roll)>.35f?"Манёвр":Mathf.Abs(pitch)>.3f?"Смена глубины":"Ровный ход";
+            string maneuver=DiveRoute.ManeuverName(t);if(maneuver!=null)cue=maneuver;
             float current=DiveRoute.CurrentStrength(t);
             if(current>0)cue="Поперечное течение"; // already present in the vessel rotation
             if(impactAge>=0 && impactAge<1.2f)cue="Удар по корпусу";

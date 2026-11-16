@@ -1,0 +1,15 @@
+{
+    "success": true,
+    "chairFaulted": false,
+    "nativeReady": false,
+    "elapsed": 0.0,
+    "nativeAccepted": 0,
+    "nativeRejected": 0,
+    "utc": "2026-11-16T22:32:57.9415732Z",
+    "detail": "Stopped by request",
+    "gameState": "No session",
+    "chairStatus": "Waiting / ended; no game motion packets",
+    "nativeStatus": "Isolated Player review disabled",
+    "checks": [],
+    "errors": []
+}

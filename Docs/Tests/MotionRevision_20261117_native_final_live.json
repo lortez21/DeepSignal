@@ -1,0 +1,29 @@
+{
+    "time": 120.0,
+    "pitch": -8.06143569946289,
+    "roll": -10.600001335144043,
+    "rate": 1.0,
+    "wallSeconds": 126.87322750000021,
+    "integratedSeconds": 126.80579438060522,
+    "observedRate": 0.9994685000080494,
+    "mode": "emulator-realtime-haptics-120-complete",
+    "state": "Paused",
+    "chairStatus": "Paused; Resume restarts after countdown",
+    "nativeStatus": "Player connected; visualizer only (0 physical devices)",
+    "armed": false,
+    "chairFaulted": false,
+    "nativeReady": true,
+    "nativeAccepted": 389,
+    "nativeRejected": 0,
+    "leftShots": 46,
+    "rightShots": 46,
+    "leftGlovePulses": 46,
+    "rightGlovePulses": 46,
+    "skippedLiveSnapshots": 9,
+    "packets": 1199,
+    "position": {
+        "x": -0.7071075439453125,
+        "y": -2.3999996185302736,
+        "z": 170.0
+    }
+}

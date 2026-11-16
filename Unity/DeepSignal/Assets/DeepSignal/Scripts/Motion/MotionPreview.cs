@@ -20,7 +20,9 @@ namespace DeepSignal.Motion
     {
         // Bounded game cues, below the SDK angular clamps. These values still require
         // an installation/operator check before a person uses the physical chair.
-        public const float Pitch=14,Roll=16,DegreesPerSecond=12;
+        // The faster response is an authored candidate checked in the isolated emulator;
+        // neither the SDK clamps nor another game's settings establish physical limits.
+        public const float Pitch=14,Roll=16,DegreesPerSecond=24;
     }
 
     public sealed class PreviewLimiter

@@ -53,19 +53,60 @@ namespace DeepSignal.Gameplay
         public static Quaternion Rotation(float time)
         {
             Vector3 forward=Forward(time); if(forward.sqrMagnitude<.1f) forward=Vector3.forward;
-            // Average curvature over four seconds so bank does not snap at spline knots.
-            Vector3 before=Vector3.ProjectOnPlane(Forward(Mathf.Max(.1f,time-2)),Vector3.up);
-            Vector3 after=Vector3.ProjectOnPlane(Forward(Mathf.Min(Duration-.1f,time+2)),Vector3.up);
-            float turn=Vector3.SignedAngle(before,after,Vector3.up)/4;
-            float current=CurrentStrength(time);
-            float narrow=Mathf.Max(Window(time,200,230,6),Window(time,296,320,8)),bankLimit=Mathf.Lerp(14f,3.5f,narrow);
-            float bank=Mathf.Clamp(-turn*Mathf.Lerp(4.4f,1.25f,narrow),-bankLimit,bankLimit)
-                +2.5f*current*(1-narrow)*Mathf.Sin(time*Mathf.PI/3);
-            // Visible current buffeting shares the same pose as the motion cue source.
-            // It fades at section edges and stays quieter in the narrow station passage.
-            float pitchCurrent=2f*current*Mathf.Lerp(1f,.35f,narrow)*Mathf.Sin(time*Mathf.PI/3.8f);
-            return Quaternion.LookRotation(forward,Vector3.up)*Quaternion.Euler(pitchCurrent,0,Mathf.Clamp(bank,-16f,16f));
+            // The corridor centreline is unchanged. Small curvature banking supports the
+            // explicit evade/dive/recover sequences instead of defining a slow rocking cycle.
+            Vector3 before=Vector3.ProjectOnPlane(Forward(Mathf.Max(.1f,time-.5f)),Vector3.up);
+            Vector3 after=Vector3.ProjectOnPlane(Forward(Mathf.Min(Duration-.1f,time+.5f)),Vector3.up);
+            float turn=Vector3.SignedAngle(before,after,Vector3.up);
+            float station=Window(time,200,230,6),arch=Window(time,296,320,8);
+            float narrow=Mathf.Max(station,arch);
+            float gain=Window(time,6,459,6)*(1-arch)*Mathf.Lerp(1f,.2f,station);
+            Vector2 maneuver=PlannedManeuver(time,out _)*gain;
+            float bank=Mathf.Clamp(-turn*.6f,-2f,2f)*Mathf.Lerp(1f,.25f,narrow)+maneuver.y;
+            float routePitch=-Mathf.Asin(Mathf.Clamp(forward.y,-1,1))*Mathf.Rad2Deg;
+            float yaw=Mathf.Atan2(forward.x,forward.z)*Mathf.Rad2Deg;
+            // These remain visual/game envelopes, not physical installation limits.
+            return Quaternion.Euler(Mathf.Clamp(routePitch+maneuver.x,-14f,14f),yaw,
+                Mathf.Clamp(bank,-Mathf.Lerp(16f,3.5f,narrow),Mathf.Lerp(16f,3.5f,narrow)));
         }
+        // Each seven-second action has a quick entry, hold, counter-steer and recovery.
+        // Gaps are deliberate: the player gets a clear new manoeuvre rather than constant jitter.
+        readonly struct Maneuver
+        {
+            public readonly float start,side,pitch,strength;
+            public Maneuver(float start,float side,float pitch,float strength)
+            {this.start=start;this.side=side;this.pitch=pitch;this.strength=strength;}
+        }
+        static readonly Maneuver[] Maneuvers={
+            new(12,1,3,.45f),new(25,-1,6,.55f),new(39,1,3,.8f),new(52,-1,-6,.8f),
+            new(66,1,6,.9f),new(79,-1,3,.85f),new(92,1,-6,1),new(105,-1,6,1),
+            new(118,1,3,.9f),new(132,-1,-6,.9f),new(145,1,6,1),new(159,-1,3,.95f),
+            new(172,1,-6,1),new(186,-1,6,1),new(199,1,3,.8f),new(213,-1,6,.8f),
+            new(227,1,-6,.85f),new(241,-1,3,1),new(255,1,6,1),new(269,-1,-6,1),
+            new(283,1,3,1),new(320,-1,6,.9f),new(334,1,-6,1),new(347,-1,3,1),
+            new(360,1,6,1),new(373,-1,-6,1),new(386,1,3,1),new(398,-1,6,1),
+            new(410,1,-6,1),new(422,-1,3,1),new(434,1,6,1),new(446,-1,-6,.8f)
+        };
+        static Vector2 PlannedManeuver(float time,out string name)
+        {
+            name=null;
+            foreach(var plan in Maneuvers)
+            {
+                float age=time-plan.start;
+                if(age<0)break;
+                if(age>=7.2f)continue;
+                name=plan.pitch>4?"Нырок и выход":plan.pitch<-4?"Подъём и выравнивание":"Обход и перекладка";
+                Vector2 first=new(plan.pitch,14f*plan.side),counter=new(-plan.pitch*(2f/3f),-12f*plan.side);
+                Vector2 pose=age<1.4f?Vector2.Lerp(Vector2.zero,first,Mathf.SmoothStep(0,1,age/1.4f)):
+                    age<2.5f?first:
+                    age<4.7f?Vector2.Lerp(first,counter,Mathf.SmoothStep(0,1,(age-2.5f)/2.2f)):
+                    age<5.7f?counter:
+                    Vector2.Lerp(counter,Vector2.zero,Mathf.SmoothStep(0,1,(age-5.7f)/1.5f));
+                return pose*plan.strength;
+            }
+            return Vector2.zero;
+        }
+        public static string ManeuverName(float time){PlannedManeuver(time,out string name);return name;}
         static float DepthArc(float t,float from,float to,float height)
         {if(t<=from||t>=to)return 0;float s=Mathf.Sin((t-from)/(to-from)*Mathf.PI);return height*s*s;}
         public static float Window(float t,float from,float to,float fade)

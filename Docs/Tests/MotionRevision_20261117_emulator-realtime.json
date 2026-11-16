@@ -1,0 +1,15 @@
+{
+    "success": false,
+    "chairFaulted": false,
+    "nativeReady": false,
+    "elapsed": 135.6326141357422,
+    "nativeAccepted": 0,
+    "nativeRejected": 0,
+    "utc": "2026-11-16T22:32:49.5225882Z",
+    "detail": "System.IO.IOException: Sharing violation on path C:\\Users\\lugov\\OneDrive\\Рабочий стол\\Futurivt v2 Game\\Unity\\DeepSignal\\Library\\DeepSignalHardware\\emulator-live.json\r\n  at System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) [0x0019e] in <932fbe8ac5a946808aa5d7b95844e18c>:0 \r\n  at System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.IO.FileOptions options) [0x00000] in <932fbe8ac5a946808aa5d7b95844e18c>:0 \r\n  at (wrapper remoting-invoke-with-check) System.IO.FileStream..ctor(string,System.IO.FileMode,System.IO.FileAccess,System.IO.FileShare,int,System.IO.FileOptions)\r\n  at System.IO.StreamWriter..ctor (System.String path, System.Boolean append, System.Text.Encoding encoding, System.Int32 bufferSize) [0x00055] in <932fbe8ac5a946808aa5d7b95844e18c>:0 \r\n  at System.IO.StreamWriter..ctor (System.String path) [0x00008] in <932fbe8ac5a946808aa5d7b95844e18c>:0 \r\n  at (wrapper remoting-invoke-with-check) System.IO.StreamWriter..ctor(string)\r\n  at System.IO.File.WriteAllText (System.String path, System.String contents) [0x00026] in <932fbe8ac5a946808aa5d7b95844e18c>:0 \r\n  at DeepSignal.Editor.FieldFixChecks.WriteLive () [0x00046] in C:\\Users\\lugov\\OneDrive\\Рабочий стол\\Futurivt v2 Game\\Unity\\DeepSignal\\Assets\\DeepSignal\\Editor\\FieldFixChecks.cs:509 \r\n  at DeepSignal.Editor.FieldFixChecks.Poll () [0x005f2] in C:\\Users\\lugov\\OneDrive\\Рабочий стол\\Futurivt v2 Game\\Unity\\DeepSignal\\Assets\\DeepSignal\\Editor\\FieldFixChecks.cs:149 ",
+    "gameState": "Playing",
+    "chairStatus": "Sending to 127.0.0.1:6066 — no physical-chair acknowledgement",
+    "nativeStatus": "Isolated Player review disabled",
+    "checks": [],
+    "errors": []
+}

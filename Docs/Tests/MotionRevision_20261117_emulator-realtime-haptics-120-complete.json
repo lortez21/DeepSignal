@@ -1,0 +1,21 @@
+{
+    "success": true,
+    "chairFaulted": false,
+    "nativeReady": true,
+    "elapsed": 120.0,
+    "nativeAccepted": 389,
+    "nativeRejected": 0,
+    "skippedLiveSnapshots": 9,
+    "utc": "2026-11-16T22:38:53.1079722Z",
+    "detail": "Stopped by request",
+    "gameState": "Paused",
+    "chairStatus": "Paused; Resume restarts after countdown",
+    "nativeStatus": "Player connected; visualizer only (0 physical devices)",
+    "checks": [
+        "Official bHaptics Player is connected with zero physical devices. Real game events are mirrored from Recording to its Visualizer; no demonstration fixtures or F8 actions.",
+        "Shot/haptic cadence invariant: left 46 shots = 46 glove pulses; right 46 shots = 46 glove pulses. Both weapon event counts match actual turret shot counters.",
+        "Native Player accepted all 389 real game requests, zero rejected; timed review pause stopped playback. Visualizer-only, no physical-device test.",
+        "120-second isolated emulator preview at 1x; wall 126.86s, integrated 126.81s. UDP6066/NO_SERIAL, recording plus official native Player Visualizer, real game events only. Paused with output disarmed; not a complete game run or a physical hardware test."
+    ],
+    "errors": []
+}
